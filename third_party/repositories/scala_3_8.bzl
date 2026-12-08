@@ -91,6 +91,7 @@ artifacts = {
     "com_lihaoyi_pprint": {
         "artifact": "com.lihaoyi:pprint_3:0.9.3",
         "sha256": "2c06448522447fc7fb5707f9c7d28151f5da50c078b0ed0895617b6789427bdb",
+        "srcjar_sha256": "b6b568fa2020bf556b054440e3e86133615dbd48c447b3db950c39e0716e5531",
         "deps": [
             "@com_lihaoyi_fansi",
             "@com_lihaoyi_sourcecode",
@@ -536,6 +537,7 @@ artifacts = {
     "io_bazel_rules_scala_scala_repl": {
         "artifact": "org.scala-lang:scala3-repl_3:3.8.4",
         "sha256": "18df5463f4e81e6f86cb24cfd394062257edc602e61e902f5f230259e1f943b4",
+        "srcjar_sha256": "6d3f01b86fa33443ebbcb8456780635a2db46590637dff7f57cc661d544b104d",
         "deps": [
             "@com_lihaoyi_fansi",
             "@com_lihaoyi_pprint",
@@ -776,6 +778,7 @@ artifacts = {
     "io_get_coursier_interface": {
         "artifact": "io.get-coursier:interface:1.0.28",
         "sha256": "7592fe49c789b55429483185ac22ac6da43680a39c53b818c50bca0fb7dd6a78",
+        "srcjar_sha256": "0ada36c8a3b6c77f7797c7751a8aa2fb40e01bbe50b87dc75b6e098da2086f91",
         "deps": [
             "@org_slf4j_slf4j_api",
         ],
@@ -830,6 +833,7 @@ artifacts = {
     "org_jline_jline": {
         "artifact": "org.jline:jline:jar:jdk8:3.30.6",
         "sha256": "beb0039b0ebd18b68240082715ba57cec1b85e43e667758df4a9c34e4f9dd0a3",
+        "srcjar_sha256": "19ddde85f755e73bcae0f9d542e5b8207cb9472f6e11367fde1bf4eda3ea04ae",
     },
     "org_jline_jline_native": {
         "artifact": "org.jline:jline-native:3.30.6",
@@ -1059,6 +1063,7 @@ artifacts = {
     "org_slf4j_slf4j_api": {
         "artifact": "org.slf4j:slf4j-api:1.7.36",
         "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "srcjar_sha256": "15bc04357a3725b7a5153f132db71379f95e83b7b8590a86cc6d4ad77bfc150a",
     },
     "org_snakeyaml_snakeyaml_engine": {
         "artifact": "org.snakeyaml:snakeyaml-engine:3.0.1",
@@ -1076,6 +1081,7 @@ artifacts = {
     "org_virtuslab_using_directives": {
         "artifact": "org.virtuslab:using_directives:1.1.4",
         "sha256": "f905fd8fd0d50e76bcaca3a9ef631a49587159f14cd5cc405fd3ade97c72c555",
+        "srcjar_sha256": "7b0bad901d0f02cd24e70c393085bb54502f7e363060333332d12fceed2b952e",
     },
     "scala_proto_rules_disruptor": {
         "artifact": "com.lmax:disruptor:3.4.2",

@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Self
+from typing import Dict, List, Optional, Self
 
 import argparse
 import ast
@@ -382,6 +382,8 @@ class ArtifactResolver:
 
         # Populated by `resolve_artifacts`: maps `group:artifact:version` to the
         # sha256 of that artifact's `-sources.jar` (when one is published).
+        # `None` means the sources fetch failed, so nothing is known about any
+        # artifact's sources jar, as opposed to `{}` (none are published).
         self.srcjar_checksums = {}
 
     def resolve_artifacts(
@@ -421,7 +423,7 @@ class ArtifactResolver:
 
         return resolved
 
-    def _fetch_srcjar_checksums(self, root_artifacts) -> Dict[str, str]:
+    def _fetch_srcjar_checksums(self, root_artifacts) -> Optional[Dict[str, str]]:
         """Resolves the `-sources.jar` sha256 for the artifact graph.
 
         Runs a second `coursier fetch` restricted to the `sources` classifier.
@@ -434,7 +436,7 @@ class ArtifactResolver:
 
         Returns:
             a map from `group:artifact:version` to the sha256 of its
-                `-sources.jar`
+                `-sources.jar`, or `None` if the fetch failed
         """
         try:
             data = self._fetch_artifacts_data(
@@ -442,7 +444,7 @@ class ArtifactResolver:
             )
         except CreateRepositoryError as err:
             print(f'  WARNING: could not resolve sources jars: {err}')
-            return {}
+            return None
 
         checksums = {}
 
@@ -718,10 +720,17 @@ class ArtifactUpdater:
         Args:
             artifacts: the artifact repository dictionary to update in place
             srcjar_checksums: a map from `group:artifact:version` to the sha256
-                of that artifact's `-sources.jar`
+                of that artifact's `-sources.jar`, or `None` if resolving them
+                failed, in which case `artifacts` is left untouched rather than
+                having its existing pins erased
         """
+        if srcjar_checksums is None:
+            return
+
         for metadata in artifacts.values():
-            srcjar_sha256 = srcjar_checksums.get(metadata.get('artifact'))
+            srcjar_sha256 = srcjar_checksums.get(
+                ArtifactResolver._strip_classifier(metadata['artifact'])
+            )
 
             if srcjar_sha256:
                 metadata['srcjar_sha256'] = srcjar_sha256
