@@ -434,5 +434,5 @@ if is_windows && (("${#CLASSPATH}" > ${CLASSPATH_LIMIT} )); then
 elif (("${#CLASSPATH}" > ${CLASSPATH_LIMIT})); then
   run_test_with_large_classpath "$JARBIN"
 else
-  exec $JAVABIN -classpath $CLASSPATH "${ARGS[@]}"
+  exec $JAVABIN -classpath "$CLASSPATH" "${ARGS[@]}"
 fi
