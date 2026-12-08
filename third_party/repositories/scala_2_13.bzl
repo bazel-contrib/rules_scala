@@ -426,6 +426,7 @@ artifacts = {
     "net_java_dev_jna_jna": {
         "artifact": "net.java.dev.jna:jna:5.14.0",
         "sha256": "34ed1e1f27fa896bca50dbc4e99cf3732967cec387a7a0d5e3486c09673fe8c6",
+        "srcjar_sha256": "ebd774c761215676cda059fd68240628ef99f4aafa6d355ae00d184855aef134",
     },
     "org_checkerframework_checker_qual": {
         "artifact": "org.checkerframework:checker-qual:3.43.0",
@@ -439,6 +440,7 @@ artifacts = {
     "org_jline_jline": {
         "artifact": "org.jline:jline:jar:jdk8:3.30.6",
         "sha256": "beb0039b0ebd18b68240082715ba57cec1b85e43e667758df4a9c34e4f9dd0a3",
+        "srcjar_sha256": "19ddde85f755e73bcae0f9d542e5b8207cb9472f6e11367fde1bf4eda3ea04ae",
     },
     "org_jspecify_jspecify": {
         "artifact": "org.jspecify:jspecify:1.0.0",

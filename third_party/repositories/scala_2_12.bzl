@@ -571,6 +571,7 @@ artifacts = {
     "org_scalameta_semanticdb_scalac": {
         "artifact": "org.scalameta:semanticdb-scalac_2.12.20:4.13.10",
         "sha256": "8190bf1b959901b91d9a4539b67ec5ceb022b7cf529db5b894d2d6042bb15369",
+        "srcjar_sha256": "985a6eddd0f4909c780a0e4d5c0676964d16d95a574bc00c016b3331a324fd62",
         "deps": [
             "@io_bazel_rules_scala_scala_library",
         ],

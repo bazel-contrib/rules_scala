@@ -721,7 +721,9 @@ class ArtifactUpdater:
                 of that artifact's `-sources.jar`
         """
         for metadata in artifacts.values():
-            srcjar_sha256 = srcjar_checksums.get(metadata.get('artifact'))
+            srcjar_sha256 = srcjar_checksums.get(
+                ArtifactResolver._strip_classifier(metadata['artifact'])
+            )
 
             if srcjar_sha256:
                 metadata['srcjar_sha256'] = srcjar_sha256
