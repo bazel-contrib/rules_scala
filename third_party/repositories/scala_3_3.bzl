@@ -815,6 +815,7 @@ artifacts = {
     "org_jline_jline": {
         "artifact": "org.jline:jline:jar:jdk8:3.30.6",
         "sha256": "beb0039b0ebd18b68240082715ba57cec1b85e43e667758df4a9c34e4f9dd0a3",
+        "srcjar_sha256": "19ddde85f755e73bcae0f9d542e5b8207cb9472f6e11367fde1bf4eda3ea04ae",
     },
     "org_jline_jline_native": {
         "artifact": "org.jline:jline-native:3.30.6",

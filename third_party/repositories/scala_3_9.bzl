@@ -495,6 +495,7 @@ artifacts = {
     "io_bazel_rules_scala_scala_directives_parser": {
         "artifact": "org.scala-lang:scala3-directives-parser_3:3.9.0",
         "sha256": "abc8a5fe3c9fa739bc13d0f434832dd9d28e84da871fe71bf02dfbc8fb8a646e",
+        "srcjar_sha256": "66cefdd383c97acf73415f058223fa3058e7e3a4d05a658a9196519fda75e624",
     },
     "io_bazel_rules_scala_scala_interfaces": {
         "artifact": "org.scala-lang:scala3-interfaces:3.9.0",
@@ -540,6 +541,7 @@ artifacts = {
     "io_bazel_rules_scala_scala_repl": {
         "artifact": "org.scala-lang:scala3-repl_3:3.9.0",
         "sha256": "f4e3d0eaa6c5b91e576e2a51584eb3e60fe46c3995ce55ea068c9ff4ff9dbc3a",
+        "srcjar_sha256": "cd829afcea72ba09590b3d664b2b0962bede2413bcc66f3c21151b972ad80f18",
         "deps": [
             "@io_get_coursier_interface",
             "@org_jline_jline_native",
@@ -778,6 +780,7 @@ artifacts = {
     "io_get_coursier_interface": {
         "artifact": "io.get-coursier:interface:1.0.29-M4",
         "sha256": "a9173f8348005f7a64ae4748854c473e8acdc3433afad0cd37d82167aec272fc",
+        "srcjar_sha256": "472e004350e18061382dc97ac276d8f7e2b85c13d2a720593a44dc5886c025f8",
         "deps": [
             "@org_slf4j_slf4j_api",
         ],
@@ -825,14 +828,17 @@ artifacts = {
     "org_jline_jline": {
         "artifact": "org.jline:jline:jar:jdk8:3.30.6",
         "sha256": "beb0039b0ebd18b68240082715ba57cec1b85e43e667758df4a9c34e4f9dd0a3",
+        "srcjar_sha256": "19ddde85f755e73bcae0f9d542e5b8207cb9472f6e11367fde1bf4eda3ea04ae",
     },
     "org_jline_jline_native": {
         "artifact": "org.jline:jline-native:4.0.14",
         "sha256": "72f9da7bef7c2f3c0dbb4eda3f4c0bd012caa047755452a7f40f25e61187fc08",
+        "srcjar_sha256": "afcbb86773e2bebeaeddc0fdc3e3f8a658dce45322dcb68b3b12ac3d4cdbe462",
     },
     "org_jline_jline_reader": {
         "artifact": "org.jline:jline-reader:4.0.14",
         "sha256": "1c7f57caf0521cdb708c1bb9e4dce2c0988f49672b7bbff1df8edcac7517e073",
+        "srcjar_sha256": "e9bc96698d991d15d94ff27e58154328f5517513022b6f62c27d9dedd6c9e05d",
         "deps": [
             "@org_jline_jline_terminal",
         ],
@@ -840,6 +846,7 @@ artifacts = {
     "org_jline_jline_terminal": {
         "artifact": "org.jline:jline-terminal:4.0.14",
         "sha256": "9698961d2f512b55c47054ec67eb31fbd1f7ddf2d6f056eee0773d361baea73f",
+        "srcjar_sha256": "a0aaf7a69a807e8015055842f6e872e54e05a7690e220d481dc45b18ac7bb0e8",
         "deps": [
             "@org_jline_jline_native",
         ],
@@ -856,6 +863,7 @@ artifacts = {
     "org_jline_jline_terminal_jni": {
         "artifact": "org.jline:jline-terminal-jni:4.0.14",
         "sha256": "5af4a6ebb3b935bcef2f9ceb43a544c28810ccb91d2cad1419603fc69f6a64b4",
+        "srcjar_sha256": "1aca271c7fc7de775fda9461371f11997ad9a932eeebdeedf793f3a40376900c",
         "deps": [
             "@org_jline_jline_native",
             "@org_jline_jline_terminal",
@@ -1050,6 +1058,7 @@ artifacts = {
     "org_slf4j_slf4j_api": {
         "artifact": "org.slf4j:slf4j-api:1.7.36",
         "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+        "srcjar_sha256": "15bc04357a3725b7a5153f132db71379f95e83b7b8590a86cc6d4ad77bfc150a",
     },
     "org_snakeyaml_snakeyaml_engine": {
         "artifact": "org.snakeyaml:snakeyaml-engine:3.0.1",
