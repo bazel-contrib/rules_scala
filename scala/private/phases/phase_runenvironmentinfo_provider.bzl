@@ -1,5 +1,7 @@
 """Phase implementing variable expansion for the env attribute"""
 
+load("@bazel_skylib//lib:dicts.bzl", "dicts")
+
 def _expand_part(ctx, attr_name, part, targets, additional_vars):
     """Perform `$(location)` and "Make variable" substitution for `expand_vars`.
 
@@ -39,7 +41,7 @@ def expand_vars(ctx, attr_name, value, targets, additional_vars):
         for s in value.split("$$")
     ])
 
-def run_environment_info(ctx, additional_attrs = []):
+def run_environment_info(ctx, additional_attrs = [], extra_environment = {}):
     """Create a RunEnvironmentInfo provider from `ctx.attr.env` values.
 
     Implements the "values are subject to `$(location)` and "Make variable"
@@ -59,6 +61,8 @@ def run_environment_info(ctx, additional_attrs = []):
         additional_attrs: `attr.label_list` values containing targets to use
             when invoking `ctx.expand_location` in addition to "data", "deps",
             and "srcs"
+        extra_environment: environment values the rule itself needs. Values
+            from `ctx.attr.env` take precedence.
 
     Returns:
         a RunEnvironmentInfo object containing `ctx.attr.env` values after
@@ -69,14 +73,20 @@ def run_environment_info(ctx, additional_attrs = []):
         targets.extend(additional_attr)
 
     return RunEnvironmentInfo(
-        environment = {
+        environment = dicts.add(extra_environment, {
             k: expand_vars(ctx, "env", v, targets, ctx.var)
             for k, v in ctx.attr.env.items()
-        },
+        }),
         inherited_environment = getattr(ctx.attr, "env_inherit", []),
     )
 
-def phase_runenvironmentinfo_provider(ctx, _):
+def phase_runenvironmentinfo_provider(ctx, p):
+    extra_environment = {}
+    jacoco_main_class = getattr(p.write_executable, "jacoco_main_class", None)
+    if jacoco_main_class:
+        extra_environment["JACOCO_MAIN_CLASS"] = jacoco_main_class
     return struct(
-        external_providers = {"RunEnvironmentInfo": run_environment_info(ctx)},
+        external_providers = {
+            "RunEnvironmentInfo": run_environment_info(ctx, extra_environment = extra_environment),
+        },
     )

@@ -11,7 +11,8 @@ load("//scala/private:common.bzl", "rlocationpath_from_file")
 # of the test variants starts `JacocoCoverageRunner`. On Linux and macOS the
 # phase then also writes `<name>.jacoco_metadata.txt` and returns it as
 # `runfiles`. phase_default_info adds that file to the runfiles in
-# `DefaultInfo`.
+# `DefaultInfo`. On Windows it returns `jacoco_main_class`, which
+# phase_runenvironmentinfo_provider exports as `JACOCO_MAIN_CLASS`.
 #
 load(
     "//scala/private:macros/repl_deps.bzl",
@@ -105,11 +106,10 @@ def _phase_write_executable(
 def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wrapper, use_jacoco):
     jars = rjars.to_list()
     start_class = main_class
-    jacoco_args = []
-    if use_jacoco and ctx.configuration.coverage_enabled:
+    coverage = use_jacoco and ctx.configuration.coverage_enabled
+    if coverage:
         jars = jars + ctx.toolchains["//scala:toolchain_type"].jacocorunner.files.to_list()
         start_class = "com.google.testing.coverage.JacocoCoverageRunner"
-        jacoco_args = [main_class]
 
     #launcher expects classpaths to be in rootpath form (ie. relative to runfiles_dir, short_path does the trick)
     classpath = ";".join([j.short_path for j in jars])
@@ -127,11 +127,19 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
         outputs = [executable],
         inputs = [cpfile],
         executable = ctx.attr._exe.files_to_run.executable,
-        arguments = [executable.path, ctx.workspace_name, java_for_exe, start_class, cpfile.path, jvm_flags_str] + jacoco_args,
+        arguments = [executable.path, ctx.workspace_name, java_for_exe, start_class, cpfile.path, jvm_flags_str],
         env = specifiedEnv,
         mnemonic = "ExeLauncher",
         progress_message = "Creating exe launcher",
     )
+
+    # Bazel's Windows java launcher does not export JACOCO_MAIN_CLASS
+    # (bazelbuild/bazel#32479), so JacocoCoverageRunner would not find the main
+    # class. phase_runenvironmentinfo_provider sets it in the test environment.
+    # Remove this once the minimum supported Bazel exports it from the launch
+    # info itself.
+    if coverage:
+        return struct(jacoco_main_class = main_class)
     return []
 
 def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags, wrapper, use_jacoco):
