@@ -64,6 +64,11 @@ if [[ "${release}" =~ ^release[[:space:]]+([0-9]+)\.([0-9]+) ]]; then
   minor="${BASH_REMATCH[2]}"
   if [[ "${major}" -lt 8 || ( "${major}" -eq 8 && "${minor}" -lt 3 ) ]]; then
     echo "SKIPPED: Bazel ${major}.${minor} has no repo contents cache with repo_metadata." >&2
+    # CI sets this in the task that runs on a recent enough Bazel, so a
+    # version mix-up there fails instead of passing without a check.
+    if [[ -n "${RULES_SCALA_REQUIRE_REPO_CONTENTS_CACHE:-}" ]]; then
+      exit 1
+    fi
     exit 0
   fi
 fi
@@ -85,7 +90,9 @@ if command -v cygpath >/dev/null; then
   jar_path="$(cygpath -m "${jar}")"
   rules_scala_dir="$(cygpath -m "${rules_scala_dir}")"
 fi
-jar_url="file://${jar_path}"
+# Three slashes: a Windows path starts with the drive letter (`C:/...`), which
+# `file://C:/...` would read as the host.
+jar_url="file:///${jar_path#/}"
 if [[ "${EXPECT_REUSE}" == "true" ]]; then
   sha_attr="artifact_sha256 = \"${sha256}\","
 else

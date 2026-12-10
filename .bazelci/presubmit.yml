@@ -75,6 +75,21 @@ tasks:
     test_flags:
       # See the ubuntu2004 task.
       - "--local_test_jobs=0"
+  jvm_import_external_cache_bazel_8:
+    # These tests need the repo contents cache of Bazel 8.3+, and SKIP on the
+    # .bazelversion of the other tasks. The nested Bazel they start copies
+    # .bazelversion, so USE_BAZEL_VERSION has to reach the test environment.
+    name: "jvm_import_external repo contents cache (Bazel 8.x)"
+    platform: ubuntu2004
+    shell_commands:
+      - export USE_BAZEL_VERSION=8.x
+      - >-
+        bazel test
+        --lockfile_mode=off
+        --test_output=errors
+        --test_env=USE_BAZEL_VERSION
+        --test_env=RULES_SCALA_REQUIRE_REPO_CONTENTS_CACHE=1
+        //test/jvm_import_external_cache/...
   test_rules_scala_linux:
     name: "./test_rules_scala"
     platform: ubuntu2004
