@@ -6,7 +6,7 @@ load(
 )
 
 # The rule writes the Windows exe launcher only on a Windows host, so the
-# checks below run in the Windows CI task (test_rules_scala.sh runs test/...).
+# checks below run in the Windows CI task (test_rules_scala.sh names them).
 _WINDOWS_ONLY = select({
     "@platforms//os:windows": [],
     "//conditions:default": ["@platforms//:incompatible"],
