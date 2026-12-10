@@ -85,6 +85,28 @@ if ! is_macos && ! is_windows; then
   $runner bazel build $remote_cache_config test/missing_direct_deps/internal_deps/... --strict_java_deps=warn --extra_toolchains=//test/toolchains:high_level_transitive_deps_strict_deps_warn
   $runner bazel test $remote_cache_config "${test_output_flag}" "${toolchain_sweep_test_flag}" //test/... --extra_toolchains="//test_expect_failure/plus_one_deps:plus_one_deps"
 fi
+# The coverage_test targets run a nested `bazel coverage` and are incompatible
+# with Windows, so the Windows exe launcher under coverage is checked here.
+test_scala_test_coverage_windows() {
+  local package="test/coverage_scalatest"
+  local name="test-scalatest"
+  bazel coverage $remote_cache_config "${test_output_flag}" "//${package}:${name}" || return 1
+
+  local coverage_dat
+  coverage_dat="$(bazel info bazel-testlogs)/${package}/${name}/coverage.dat"
+  if [[ ! -s "${coverage_dat}" ]]; then
+    echo "Expected a non-empty ${coverage_dat}" >&2
+    return 1
+  fi
+  if ! grep -q "^SF:${package}/A1.scala" "${coverage_dat}"; then
+    echo "${coverage_dat} has no coverage for ${package}/A1.scala:" >&2
+    cat "${coverage_dat}" >&2
+    return 1
+  fi
+}
+if is_windows; then
+  $runner test_scala_test_coverage_windows
+fi
 $runner bazel build $remote_cache_config //test/binary_in_genrule:ScalaBinaryInGenrule --nolegacy_external_runfiles
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"
