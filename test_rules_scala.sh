@@ -85,6 +85,17 @@ if ! is_macos && ! is_windows; then
   $runner bazel build $remote_cache_config test/missing_direct_deps/internal_deps/... --strict_java_deps=warn --extra_toolchains=//test/toolchains:high_level_transitive_deps_strict_deps_warn
   $runner bazel test $remote_cache_config "${test_output_flag}" "${toolchain_sweep_test_flag}" //test/... --extra_toolchains="//test_expect_failure/plus_one_deps:plus_one_deps"
 fi
+# `test/...` above skips incompatible targets silently. Naming the Windows exe
+# launcher analysis tests makes Bazel fail if they are ever skipped here.
+#
+# An end-to-end `bazel coverage` of a scala_test does not run on Windows yet:
+# Bazel's Windows test wrapper (tw.exe) tries to start collect_coverage.sh as a
+# native process and fails before the test launcher runs.
+if is_windows; then
+  $runner bazel test $remote_cache_config "${test_output_flag}" \
+    //test/coverage_windows_launcher:coverage_launcher_test \
+    //test/coverage_windows_launcher:no_coverage_launcher_test
+fi
 $runner bazel build $remote_cache_config //test/binary_in_genrule:ScalaBinaryInGenrule --nolegacy_external_runfiles
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"
