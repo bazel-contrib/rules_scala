@@ -791,7 +791,7 @@ __The main objective of `rules_scala` 7.x is to enable existing users to migrate
 to Bazel 8 and Bzlmod.__ To facilitate a gradual migration, it is compatible
 with both Bazel 7 and Bazel 8, and both legacy `WORKSPACE` and Bzlmod.
 
-`rules_java` 7.x contains the following breaking changes when upgrading from
+`rules_scala` 7.x contains the following breaking changes when upgrading from
 `rules_scala` 6.x.
 
 ### <a id="new-toolchains-api"></a>New `scala_toolchains()` API for `WORKSPACE`
