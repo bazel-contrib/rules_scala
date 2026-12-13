@@ -47,6 +47,25 @@ class ApplySrcjarChecksumsTest(unittest.TestCase):
         )
 
 
+class UpdateArtifactsTest(unittest.TestCase):
+    LABEL = 'io_bazel_rules_scala_scala_library'
+
+    def _resolved(self, artifact):
+        return {self.LABEL: {'artifact': artifact, 'sha256': 'new', 'deps': []}}
+
+    def test_version_change_drops_stale_srcjar_pin(self):
+        artifacts = _artifacts(srcjar_sha256='old')
+        cr.ArtifactUpdater._update_artifacts(
+            artifacts, self._resolved('org.scala-lang:scala-library:2.13.19')
+        )
+        self.assertNotIn('srcjar_sha256', artifacts[self.LABEL])
+
+    def test_unchanged_coordinates_keep_srcjar_pin(self):
+        artifacts = _artifacts(srcjar_sha256='old')
+        cr.ArtifactUpdater._update_artifacts(artifacts, self._resolved(COORD))
+        self.assertEqual('old', artifacts[self.LABEL]['srcjar_sha256'])
+
+
 class FetchSrcjarChecksumsTest(unittest.TestCase):
 
     def test_failed_fetch_is_not_reported_as_an_empty_map(self):

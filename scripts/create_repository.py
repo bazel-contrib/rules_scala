@@ -696,6 +696,11 @@ class ArtifactUpdater:
     def _update_artifacts(original_artifacts, resolved_artifacts):
         for label, resolved_metadata in resolved_artifacts.items():
             metadata = original_artifacts.setdefault(label, {})
+            if metadata.get('artifact') != resolved_metadata['artifact']:
+                # A sources checksum pins the previous coordinates' sources jar.
+                # Drop it so a failed sources resolution (which leaves pins
+                # untouched) can't pair it with the new version.
+                metadata.pop('srcjar_sha256', None)
             metadata['artifact'] = resolved_metadata['artifact']
             metadata['sha256'] = resolved_metadata['sha256']
             dependencies = resolved_metadata['deps']
