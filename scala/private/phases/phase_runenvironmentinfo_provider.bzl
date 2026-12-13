@@ -81,10 +81,7 @@ def run_environment_info(ctx, additional_attrs = [], extra_environment = {}):
     )
 
 def phase_runenvironmentinfo_provider(ctx, p):
-    extra_environment = {}
-    jacoco_main_class = getattr(p.write_executable, "jacoco_main_class", None)
-    if jacoco_main_class:
-        extra_environment["JACOCO_MAIN_CLASS"] = jacoco_main_class
+    extra_environment = getattr(p.write_executable, "coverage_environment", {})
     return struct(
         external_providers = {
             "RunEnvironmentInfo": run_environment_info(ctx, extra_environment = extra_environment),

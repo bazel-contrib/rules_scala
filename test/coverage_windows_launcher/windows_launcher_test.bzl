@@ -32,12 +32,45 @@ def _coverage_launcher_test_impl(ctx):
         ctx.attr.main_class in argv,
         "ExeLauncher should not start %s directly, got %s" % (ctx.attr.main_class, argv),
     )
+    environment = target[RunEnvironmentInfo].environment
     asserts.equals(
         env,
         ctx.attr.main_class,
-        target[RunEnvironmentInfo].environment.get("JACOCO_MAIN_CLASS"),
+        environment.get("JACOCO_MAIN_CLASS"),
         "RunEnvironmentInfo JACOCO_MAIN_CLASS",
     )
+
+    # The launcher wraps a long classpath in a manifest-only jar. These make the
+    # runner fall back to the jars in the metadata file.
+    asserts.equals(env, "1", environment.get("JACOCO_IS_JAR_WRAPPED"), "JACOCO_IS_JAR_WRAPPED")
+    asserts.equals(env, ".", environment.get("JACOCO_JAVA_RUNFILES_ROOT"), "JACOCO_JAVA_RUNFILES_ROOT")
+    metadata = [
+        f
+        for f in target[DefaultInfo].default_runfiles.files.to_list()
+        if f.basename == target.label.name + ".jacoco_metadata.txt"
+    ]
+    asserts.equals(env, 1, len(metadata), "jacoco metadata files in the runfiles")
+    if metadata:
+        asserts.equals(
+            env,
+            metadata[0].short_path,
+            environment.get("JACOCO_METADATA_JAR"),
+            "JACOCO_METADATA_JAR",
+        )
+        writes = [
+            a
+            for a in analysistest.target_actions(env)
+            if metadata[0] in a.outputs.to_list()
+        ]
+        listed = writes[0].content.split("\n") if writes else []
+
+        # The target's own jar holds its instrumented classes.
+        own_jar = "%s/%s.jar" % (target.label.package, target.label.name)
+        asserts.true(
+            env,
+            own_jar in listed,
+            "jacoco metadata should list %s, got %s" % (own_jar, listed),
+        )
     return analysistest.end(env)
 
 coverage_launcher_test = analysistest.make(
@@ -65,6 +98,11 @@ def _no_coverage_launcher_test_impl(ctx):
         env,
         "JACOCO_MAIN_CLASS" in target[RunEnvironmentInfo].environment,
         "RunEnvironmentInfo should not set JACOCO_MAIN_CLASS without coverage",
+    )
+    asserts.false(
+        env,
+        "JACOCO_METADATA_JAR" in target[RunEnvironmentInfo].environment,
+        "RunEnvironmentInfo should not set JACOCO_METADATA_JAR without coverage",
     )
     return analysistest.end(env)
 

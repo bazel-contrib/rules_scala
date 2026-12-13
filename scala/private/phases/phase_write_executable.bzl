@@ -8,11 +8,11 @@ load("//scala/private:common.bzl", "rlocationpath_from_file")
 # launcher starts the main class of the rule with the runtime jars
 # (`p.compile.rjars`) and the JVM flags. It is a shell script from the Java
 # stub template, or an exe launcher on Windows. In a coverage build, the launcher
-# of the test variants starts `JacocoCoverageRunner`. On Linux and macOS the
-# phase then also writes `<name>.jacoco_metadata.txt` and returns it as
-# `runfiles`. phase_default_info adds that file to the runfiles in
-# `DefaultInfo`. On Windows it returns `jacoco_main_class`, which
-# phase_runenvironmentinfo_provider exports as `JACOCO_MAIN_CLASS`.
+# of the test variants starts `JacocoCoverageRunner`. The phase then also
+# writes `<name>.jacoco_metadata.txt` and returns it as `runfiles`.
+# phase_default_info adds that file to the runfiles in `DefaultInfo`. On
+# Windows it also returns `coverage_environment`, which
+# phase_runenvironmentinfo_provider exports to the test.
 #
 load(
     "//scala/private:macros/repl_deps.bzl",
@@ -133,14 +133,39 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
         progress_message = "Creating exe launcher",
     )
 
-    # Bazel's Windows java launcher does not export JACOCO_MAIN_CLASS
-    # (bazelbuild/bazel#32479), so JacocoCoverageRunner would not find the main
-    # class. phase_runenvironmentinfo_provider sets it in the test environment.
-    # Remove this once the minimum supported Bazel exports it from the launch
-    # info itself.
-    if coverage:
-        return struct(jacoco_main_class = main_class)
-    return []
+    if not coverage:
+        return []
+
+    # The launcher passes a classpath longer than its limit (7000 characters
+    # after runfiles lookup) to Java as a jar that holds only a manifest with
+    # relative `Class-Path` entries. Then the runner's class loader sees only
+    # that jar and finds no instrumented classes. With JACOCO_IS_JAR_WRAPPED,
+    # the runner reads the manifest instead, fails to parse the relative entries
+    # as URLs (it prints the MalformedURLException), and falls back to the jars
+    # listed in JACOCO_METADATA_JAR, relative to JACOCO_JAVA_RUNFILES_ROOT.
+    # RunEnvironmentInfo values are not expanded at run time, so both paths are
+    # relative to the test's working directory, the workspace directory of the
+    # runfiles tree. The fallback therefore needs a runfiles tree
+    # (`--enable_runfiles`). A classpath under the limit has several entries,
+    # which the runner uses directly.
+    jacoco_metadata_file = ctx.actions.declare_file(
+        "%s.jacoco_metadata.txt" % ctx.attr.name,
+        sibling = executable,
+    )
+    ctx.actions.write(jacoco_metadata_file, "\n".join([j.short_path for j in rjars.to_list()]))
+
+    return struct(
+        # Bazel's Windows java launcher does not export JACOCO_MAIN_CLASS
+        # either (bazelbuild/bazel#32479), so the runner would not find the
+        # main class.
+        coverage_environment = {
+            "JACOCO_IS_JAR_WRAPPED": "1",
+            "JACOCO_JAVA_RUNFILES_ROOT": ".",
+            "JACOCO_MAIN_CLASS": main_class,
+            "JACOCO_METADATA_JAR": jacoco_metadata_file.short_path,
+        },
+        runfiles = depset([jacoco_metadata_file]),
+    )
 
 def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags, wrapper, use_jacoco):
     template = ctx.attr._java_stub_template.files.to_list()[0]
