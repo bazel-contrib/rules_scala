@@ -41,6 +41,19 @@ class SdepsTest extends SpecificationWithJUnit {
     }
   }
 
+  "The unused deps" should {
+    "be sorted by label and jar" in {
+      val unused = loadSdeps("many_unused_deps.sdeps")
+        .toArray(Array.empty[ScalaDeps.Dependency])
+        .toSeq
+        .filter(_.getKind == UNUSED)
+      val keys = unused.map(dep => (dep.getLabel, dep.getIjarPath))
+
+      keys.size must be_>=(10)
+      keys must beEqualTo(keys.sorted)
+    }
+  }
+
   def beIgnored: Matcher[ScalaDeps.Dependency] = {
     beTrue ^^ { (_: ScalaDeps.Dependency).getIgnored }
   }

@@ -11,10 +11,12 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
 import scala.collection.immutable.List$;
@@ -31,6 +33,12 @@ public class DepsTrackingReporter extends ConsoleReporter {
 
   private static final String HJAR_JAR_SUFFIX = "-hjar.jar";
   private static final String IJAR_JAR_SUFFIX = "-ijar.jar";
+
+  // The hash of a protobuf message includes the identity hash of its descriptor, so a HashSet of
+  // them iterates in an order that can differ between two runs of the same compile.
+  private static final Comparator<Dependency> DEPENDENCY_ORDER =
+      Comparator.comparing(Dependency::getLabel).thenComparing(Dependency::getIjarPath);
+
   private final Set<String> usedJars = new HashSet<>();
 
   private final Map<String, String> jarToTarget = new HashMap<>();
@@ -107,7 +115,7 @@ public class DepsTrackingReporter extends ConsoleReporter {
 
   public void prepareReport() throws IOException {
     Set<String> usedTargets = new HashSet<>();
-    Set<Dependency> usedDeps = new HashSet<>();
+    Set<Dependency> usedDeps = new TreeSet<>(DEPENDENCY_ORDER);
 
     // Treat AST-discovered jars as used in addition to those reported
     // by the patched SymbolLoaders.complete hook. Mirrors the Scala 3
@@ -146,7 +154,7 @@ public class DepsTrackingReporter extends ConsoleReporter {
       usedDeps.add(dep);
     }
 
-    Set<Dependency> unusedDeps = new HashSet<>();
+    Set<Dependency> unusedDeps = new TreeSet<>(DEPENDENCY_ORDER);
     if (!hasErrors()) {
       for (int i = 0; i < ops.directTargets.length; i++) {
         String directTarget = ops.directTargets[i];
