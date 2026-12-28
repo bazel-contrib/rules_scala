@@ -83,6 +83,21 @@ toolchain(
 )
 
 scala_toolchain(
+    name = "ast_transitive_deps_strict_deps_error_impl",
+    dependency_mode = "transitive",
+    dependency_tracking_method = "ast",
+    strict_deps_mode = "error",
+    visibility = ["//visibility:public"],
+)
+
+toolchain(
+    name = "ast_transitive_deps_strict_deps_error",
+    toolchain = "ast_transitive_deps_strict_deps_error_impl",
+    toolchain_type = "//scala:toolchain_type",
+    visibility = ["//visibility:public"],
+)
+
+scala_toolchain(
     name = "high_level_transitive_deps_strict_deps_warn_impl",
     dependency_mode = "transitive",
     dependency_tracking_method = "high-level",

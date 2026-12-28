@@ -111,6 +111,12 @@ buildozer 'add deps //some_package:transitive_dependency' //some_other_package:t
 Note that if you have `buildozer` installed you can just run the last line and have it automatically
 apply the fix for you.
 
+With Scala 2, `dependency_mode = "transitive"` and the `ast` dependency tracking method, only what
+the sources name counts. An inferred type, a method called on it, an implicit argument or
+conversion, or the expansion of a macro does not need a direct dependency. For an applied type
+projection such as `Library#Constructor[A]`, scalac keeps only the result, so every type in that
+result counts.
+
 Note that this option only applies to scala code. Any java code, even that within `scala_library`
 and other rules_scala rules, is still controlled by the `--strict_java_deps` command-line flag.
 
@@ -151,7 +157,7 @@ It can be daunting to turn on strict deps checking or unused dependency mode che
 2. Create a second scala toolchain `B` with the option of interest set to `warn` or `error`. Those who are working on enabling the flag can run with this toolchain as a command line argument to help identify issues and fix them.
 3. Once all issues are fixed, change `A` to have the option of interest set to `error` and delete `B`.
 
-We recommend turning on strict_deps_mode first, as rule `A` might have an entry `B` in its `deps`, and `B` in turn depends on `C`. Meanwhile, the code of `A` only uses `C` but not `B`. Hence, the unused dependency checker, if on, will request that `B` be removed from `A`'s deps. But this will lead to a compile error as `A` can no longer depend on `C`. However, if strict dependency checking was on, then `A`'s deps is guaranteed to have `C` in it.
+We recommend turning on strict_deps_mode first, as rule `A` might have an entry `B` in its `deps`, and `B` in turn depends on `C`. Meanwhile, the code of `A` only uses `C` but not `B`. Hence, the unused dependency checker, if on, will request that `B` be removed from `A`'s deps. But this will lead to a compile error as `A` can no longer depend on `C`. However, if strict dependency checking was on, then `A`'s deps is guaranteed to have `C` in it. With Scala 2, the `transitive` mode and the `ast` method, this holds only if the sources of `A` name `C`.
 
 ### Include/exclude filters
 

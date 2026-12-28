@@ -57,8 +57,11 @@ class AstUsedJarFinderTest extends AnyFunSuite {
 
     def checkStrictDepsErrorsReported(
       code: String,
-      expectedStrictDeps: List[String]
+      expectedStrictDeps: List[String],
+      unreportedDeps: List[String] = List.empty,
+      dependencyMode: String = "transitive"
     ): List[TestUtil.Diagnostic] = {
+      val indirectDeps = expectedStrictDeps ++ unreportedDeps
       val errors =
         TestUtil.runCompiler(
           code = code,
@@ -66,10 +69,11 @@ class AstUsedJarFinderTest extends AnyFunSuite {
           dependencyAnalyzerParamsOpt =
             Some(
               DependencyAnalyzerTestParams(
-                indirectJars = expectedStrictDeps.map(verifyAndConvertDepToClass),
-                indirectTargets = expectedStrictDeps,
+                indirectJars = indirectDeps.map(verifyAndConvertDepToClass),
+                indirectTargets = indirectDeps,
                 strictDeps = true,
-                dependencyTrackingMethod = DependencyTrackingMethod.Ast
+                dependencyTrackingMethod = DependencyTrackingMethod.Ast,
+                dependencyMode = dependencyMode
               )
             )
         )
@@ -805,6 +809,187 @@ class AstUsedJarFinderTest extends AnyFunSuite {
             s"givens/bytypeinst/$tlPackageObject",
             "givens/bytype/TC"
           )
+        )
+      }
+    }
+  }
+
+  // The Scala 3 analyzer has no separate search for the named types.
+  if (!isScala3) {
+    test("strict deps ignore what the source does not name in transitive mode only") {
+      withSandbox { sandbox =>
+        sandbox.compileWithoutAnalyzer(
+          """
+            |import scala.language.experimental.macros
+            |import scala.reflect.macros.blackbox.Context
+            |
+            |class InferredType
+            |class CalledType { def one: Int = 1 }
+            |class ImplicitArgument
+            |object ImplicitArgument { implicit val argument: ImplicitArgument = new ImplicitArgument }
+            |class ImplicitView { def viewed: Int = 1 }
+            |object MacroExpansion { def one: Int = 1 }
+            |class SuperclassOfTrait(i: Int = 1)
+            |
+            |trait Trait extends SuperclassOfTrait
+            |class Library
+            |object Library {
+            |  implicit def toView(library: Library): ImplicitView = new ImplicitView
+            |  def inferred: InferredType = new InferredType
+            |  def called: CalledType = new CalledType
+            |  def needsArgument(implicit argument: ImplicitArgument): Int = 1
+            |  def expand(): Int = macro expandImpl
+            |  def expandImpl(c: Context)(): c.universe.Tree = {
+            |    import c.universe._
+            |    q"MacroExpansion.one"
+            |  }
+            |}
+            |""".stripMargin
+        )
+        val code =
+          """
+            |class User {
+            |  val inferred = Library.inferred
+            |  val called: Int = Library.called.one
+            |  val argument: Int = Library.needsArgument
+            |  val viewed: Int = (new Library).viewed
+            |  val expanded: Int = Library.expand()
+            |  val anonymous = new Trait {}
+            |}
+            |class ClassUser extends Trait
+            |object ObjectUser extends Trait
+            |trait TraitUser extends Trait
+            |case class CaseClassUser(i: Int) extends Trait
+            |""".stripMargin
+        val named = List("Library", "Trait")
+        val notNamed = List(
+          "InferredType",
+          "CalledType",
+          "ImplicitArgument",
+          "ImplicitView",
+          "MacroExpansion",
+          "SuperclassOfTrait"
+        )
+
+        sandbox.checkStrictDepsErrorsReported(
+          code = code,
+          expectedStrictDeps = named,
+          unreportedDeps = notNamed
+        )
+        sandbox.checkStrictDepsErrorsReported(
+          code = code,
+          expectedStrictDeps = named ++ notNamed,
+          dependencyMode = "plus-one"
+        )
+      }
+    }
+
+    test("strict deps include what the source names next to compiler generated code") {
+      withSandbox { sandbox =>
+        sandbox.compileWithoutAnalyzer(
+          """
+            |import scala.language.experimental.macros
+            |import scala.reflect.macros.blackbox.Context
+            |
+            |class DeclaredType
+            |class ExplicitArgument
+            |object ExplicitArgument { implicit val argument: ExplicitArgument = new ExplicitArgument }
+            |object MacroArgument { def one: Int = 1 }
+            |class ClassParent[T](t: T)
+            |class ObjectParent[T](t: T)
+            |class CaseClassParent[T](t: T)
+            |class AnonymousParent[T](t: T)
+            |class ParentBeforeTrait[T](t: T)
+            |
+            |trait Trait extends ParentBeforeTrait[Int]
+            |object Library {
+            |  def declared: DeclaredType = new DeclaredType
+            |  def needsArgument(implicit argument: ExplicitArgument): Int = 1
+            |  def same(i: Int): Int = macro sameImpl
+            |  def sameImpl(c: Context)(i: c.universe.Tree): c.universe.Tree = i
+            |}
+            |""".stripMargin
+        )
+        // The type arguments of the parents are inferred.
+        sandbox.checkStrictDepsErrorsReported(
+          code =
+            """
+              |class User {
+              |  val declared: DeclaredType = Library.declared
+              |  val argument: Int = Library.needsArgument(ExplicitArgument.argument)
+              |  val expanded: Int = Library.same(MacroArgument.one)
+              |  val anonymous = new AnonymousParent(1) {}
+              |}
+              |class ClassUser extends ClassParent(1)
+              |object ObjectUser extends ObjectParent(1)
+              |case class CaseClassUser(i: Int) extends CaseClassParent(i)
+              |class TraitUser(i: Int) extends ParentBeforeTrait(i) with Trait
+              |""".stripMargin,
+          expectedStrictDeps = List(
+            "Library",
+            "Trait",
+            "DeclaredType",
+            "ExplicitArgument",
+            "MacroArgument",
+            "ClassParent",
+            "ObjectParent",
+            "CaseClassParent",
+            "AnonymousParent",
+            "ParentBeforeTrait"
+          )
+        )
+      }
+    }
+
+    test("strict deps include the names that scalac moves out of the typed tree") {
+      withSandbox { sandbox =>
+        sandbox.compileWithoutAnalyzer(
+          """
+            |package library
+            |
+            |class Bound
+            |class MethodResult
+            |class LambdaResult[A, B]
+            |class LambdaArgument
+            |object Singleton
+            |class Annotation(name: String, value: Class[_]) extends scala.annotation.StaticAnnotation
+            |class AnnotationArgument
+            |class InferredAnnotation[T](value: T) extends scala.annotation.StaticAnnotation
+            |class EmptyListElement
+            |class ValueType
+            |object Values { val value: ValueType = new ValueType }
+            |""".stripMargin
+        )
+        sandbox.checkStrictDepsErrorsReported(
+          code =
+            """
+              |import library._
+              |
+              |@Annotation(value = classOf[AnnotationArgument], name = "")
+              |@InferredAnnotation(Values.value)
+              |class User {
+              |  def bound(value: Class[_ <: Bound]): Int = 1
+              |  def refinement(value: { def method(i: Int): MethodResult }): Int = 1
+              |  def higherKinded[F[_]]: Int = 1
+              |  def lambda: Int = higherKinded[({ type L[X] = LambdaResult[Int, X] })#L]
+              |  def applied(value: ({ type L[X] = Either[Int, X] })#L[library.LambdaArgument]): Int = 1
+              |  def singleton(value: Singleton.type): Int = 1
+              |  def value(value: { def method: Values.value.type }): Int = 1
+              |  def emptyList: Any = List[EmptyListElement]()
+              |}
+              |""".stripMargin,
+          expectedStrictDeps = List(
+            "library/Bound",
+            "library/MethodResult",
+            "library/LambdaResult",
+            "library/LambdaArgument",
+            "library/Singleton",
+            "library/Annotation",
+            "library/AnnotationArgument",
+            "library/InferredAnnotation",
+            "library/EmptyListElement"
+          ),
+          unreportedDeps = List("library/ValueType")
         )
       }
     }

@@ -1,0 +1,1 @@
+error: Target '//test/strict_dependency:inferred_type' is used but isn't explicitly declared, please add it to the deps

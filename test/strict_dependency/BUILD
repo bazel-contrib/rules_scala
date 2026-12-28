@@ -61,3 +61,35 @@ toolchain_build_test(
     extra_toolchains = ["//test/toolchains:high_level_transitive_deps_strict_deps_error"],
     target = ":dep_brings_scala_library",
 )
+
+scala_library(
+    name = "inferred_type",
+    srcs = ["InferredType.scala"],
+)
+
+scala_library(
+    name = "returns_inferred_type",
+    srcs = ["ReturnsInferredType.scala"],
+    deps = [":inferred_type"],
+)
+
+# Fails with strict deps in the plus-one dependency mode.
+scala_library(
+    name = "uses_inferred_type",
+    srcs = ["UsesInferredType.scala"],
+    tags = ["manual"],
+    deps = [":returns_inferred_type"],
+)
+
+toolchain_build_test(
+    name = "uses_inferred_type_test",
+    extra_toolchains = ["//test/toolchains:ast_transitive_deps_strict_deps_error"],
+    target = ":uses_inferred_type",
+)
+
+expect_build_failure_test(
+    name = "uses_inferred_type_plus_one_test",
+    build_args = ["--extra_toolchains=//test/toolchains:ast_plus_one_deps_strict_deps_error"],
+    expect = ["expected_uses_inferred_type_plus_one.txt"],
+    target = ":uses_inferred_type",
+)
