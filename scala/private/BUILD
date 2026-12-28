@@ -8,12 +8,13 @@ exports_files([
     "macros/scala_repositories.bzl",
 ])
 
-# Exported so a test can declare them as inputs. //test/scalac_exec_group drives
-# nested `bazel` invocations against the real source tree, which Bazel cannot
-# see as a dependency of the test: without naming these, a regression here is
-# served a cached PASS instead of re-running the test.
+# Exported so a test can declare them as inputs. //test/path_mapping and
+# //test/scalac_exec_group drive nested `bazel` invocations against the real
+# source tree, which Bazel cannot see as a dependency of the test: without naming
+# these, a regression here is served a cached PASS instead of re-running the test.
 exports_files(
     [
+        "phases/phase_merge_jars.bzl",
         "rule_impls.bzl",
         "rules/scala_binary.bzl",
         "rules/scala_junit_test.bzl",
