@@ -48,7 +48,11 @@ def phase_default_info(ctx, p):
                 # TODO:
                 # Per Bazel documentation, we should avoid using collect_data. The core phases need to be updated
                 # before we can make the adjustment.
-                runfiles = ctx.runfiles(transitive_files = depset(direct = direct, transitive = runfiles), collect_data = True),
+                # collect_data covers srcs, data and deps, but not runtime_deps.
+                runfiles = ctx.runfiles(
+                    transitive_files = depset(direct = direct, transitive = runfiles),
+                    collect_data = True,
+                ).merge_all([dep[DefaultInfo].default_runfiles for dep in ctx.attr.runtime_deps]),
             ),
         },
     )
