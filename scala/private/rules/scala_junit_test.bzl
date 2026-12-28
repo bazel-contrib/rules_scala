@@ -97,9 +97,8 @@ _scala_junit_test_attrs = {
         allow_files = True,
     ),
     "_lcov_merger": attr.label(
-        default = (
-            "@bazel_tools//tools/test/CoverageOutputGenerator/java/com/google/devtools/coverageoutputgenerator:Main"
-        ),
+        default = configuration_field(fragment = "coverage", name = "output_generator"),
+        cfg = "exec",
     ),
 }
 

@@ -82,7 +82,7 @@ _scala_test_attrs = {
         default = "//scala/support:test_reporter",
     ),
     "_lcov_merger": attr.label(
-        default = "@bazel_tools//tools/test/CoverageOutputGenerator/java/com/google/devtools/coverageoutputgenerator:Main",
+        default = configuration_field(fragment = "coverage", name = "output_generator"),
         cfg = "exec",
     ),
     "env": attr.string_dict(default = {}),
