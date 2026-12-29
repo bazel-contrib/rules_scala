@@ -30,7 +30,8 @@ a Windows program.
 Bazel before 9.3.0 needs more for a test whose classpath is longer than 7000
 characters:
 
-- Pass `--enable_runfiles`. Without it, the coverage report is empty.
+- Pass `--enable_runfiles`. Without it, the test fails with a
+  `FileNotFoundException` for its `.jacoco_metadata.txt` file.
 - Use a `rules_java` version before 10.0.0. With 10.0.0 and later, the report is
   empty even with `--enable_runfiles`.
 
