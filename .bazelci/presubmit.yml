@@ -53,6 +53,8 @@ tasks:
       - "--local_test_jobs=0"
       # bazelci.py also overrides the `--jobs` value from .bazelrc.
       - "--jobs=100"
+      # These agents have 30 CPUs.
+      - "--local_resources=nested_bazel=8"
   macos:
     name: "bazel test //..."
     platform: macos
