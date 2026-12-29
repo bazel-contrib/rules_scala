@@ -78,8 +78,9 @@ test --local_resources=lane3_lock=1 --local_resources=lane4_lock=1 --local_resou
 # default), see .bazelci/presubmit.yml.
 test --local_resources=nested_base0_lock=1 --local_resources=nested_base1_lock=1
 test --local_resources=nested_base2_lock=1 --local_resources=bzlmod_macros_lock=1
-test --local_resources=coverage_lock=1 --local_resources=cross_build_lock=1
-test --local_resources=fetch_sources_lock=1 --local_resources=scala_config_lock=1
+test --local_resources=coverage_base0_lock=1 --local_resources=coverage_base1_lock=1
+test --local_resources=cross_build_lock=1 --local_resources=fetch_sources_lock=1
+test --local_resources=scala_config_lock=1
 test --local_resources=compiler_sources_integrity_lock=1
 test --local_resources=standalone_root_build_lock=1
 

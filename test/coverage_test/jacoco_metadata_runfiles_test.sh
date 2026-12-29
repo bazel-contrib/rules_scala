@@ -41,7 +41,7 @@ if [[ -z "${target}" ]] || [[ -z "${instrumented_jar}" ]]; then
   exit 2
 fi
 
-nested_bazel_setup rules_scala_coverage_output_base
+nested_bazel_setup coverage_base0
 
 if ! build_output="$(nested_bazel_run build --collect_code_coverage "${target}" 2>&1)"; then
   echo "Expected \`bazel build --collect_code_coverage ${target}\` to succeed, but it failed." >&2
