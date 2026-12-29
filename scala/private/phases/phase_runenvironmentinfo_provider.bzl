@@ -81,7 +81,9 @@ def run_environment_info(ctx, additional_attrs = [], extra_environment = {}):
     )
 
 def phase_runenvironmentinfo_provider(ctx, p):
-    extra_environment = getattr(p.write_executable, "coverage_environment", {})
+    # A custom phase can replace `write_executable` under another name.
+    write_executable = getattr(p, "write_executable", None)
+    extra_environment = getattr(write_executable, "coverage_environment", {})
     return struct(
         external_providers = {
             "RunEnvironmentInfo": run_environment_info(ctx, extra_environment = extra_environment),

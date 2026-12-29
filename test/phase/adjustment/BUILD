@@ -1,6 +1,8 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load(
     "//test/phase/adjustment:phase_adjustment_test.bzl",
+    "adjustment_launcher_scala_binary",
+    "adjustment_launcher_singleton",
     "adjustment_replace_scala_library",
     "adjustment_replace_singleton",
     "adjustment_scala_library",
@@ -17,6 +19,11 @@ adjustment_replace_singleton(
     visibility = ["//visibility:public"],
 )
 
+adjustment_launcher_singleton(
+    name = "phase_adjustment_launcher",
+    visibility = ["//visibility:public"],
+)
+
 adjustment_scala_library(
     name = "PhaseLibrary",
     srcs = ["PhaseLibrary.scala"],
@@ -25,6 +32,12 @@ adjustment_scala_library(
 adjustment_replace_scala_library(
     name = "PhaseLibraryReplace",
     srcs = ["PhaseLibrary.scala"],
+)
+
+adjustment_launcher_scala_binary(
+    name = "PhaseBinaryLauncher",
+    srcs = ["PhaseLibrary.scala"],
+    main_class = "scalarules.test.phase.adjustment.PhaseLibrary",
 )
 
 # args go through shell tokenization, so a message with spaces needs quoting
@@ -43,5 +56,6 @@ adjustment_replace_scala_library(
     for target, message in [
         ("PhaseLibrary", "info from phase_first phase_second redirect info from phase_first info from phase_second"),
         ("PhaseLibraryReplace", "expected info from phase_replace we should only see one info"),
+        ("PhaseBinaryLauncher", "info from phase_custom_launcher"),
     ]
 ]

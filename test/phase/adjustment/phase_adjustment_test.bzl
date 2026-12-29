@@ -8,12 +8,14 @@ load(
 )
 load(
     "//scala:advanced_usage/scala.bzl",
+    _make_scala_binary = "make_scala_binary",
     _make_scala_library = "make_scala_library",
 )
 load(
     "//test/phase/adjustment:phase_adjustment.bzl",
     _phase_being_replaced = "phase_being_replaced",
     _phase_check_replacement = "phase_check_replacement",
+    _phase_custom_launcher = "phase_custom_launcher",
     _phase_first = "phase_first",
     _phase_replace = "phase_replace",
     _phase_second = "phase_second",
@@ -77,3 +79,31 @@ adjustment_replace_singleton = rule(
 )
 
 adjustment_replace_scala_library = _make_scala_library(ext_adjustment_replace)
+
+# Inputs for the customizable rules
+ext_adjustment_launcher = {
+    "outputs": {
+        "custom_output": "%{name}.custom-output",
+    },
+    "phase_providers": [
+        "//test/phase/adjustment:phase_adjustment_launcher",
+    ],
+}
+
+# The rule implementation for phase provider
+def _adjustment_launcher_singleton_implementation(ctx):
+    return [
+        _ScalaRulePhase(
+            custom_phases = [
+                # The new name leaves the later phases without `p.write_executable`.
+                ("replace", "write_executable", "custom_launcher", _phase_custom_launcher),
+            ],
+        ),
+    ]
+
+# The rule for phase provider
+adjustment_launcher_singleton = rule(
+    implementation = _adjustment_launcher_singleton_implementation,
+)
+
+adjustment_launcher_scala_binary = _make_scala_binary(ext_adjustment_launcher)
