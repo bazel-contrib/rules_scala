@@ -84,9 +84,10 @@ def phase_runenvironmentinfo_provider(ctx, p):
     # Look at every phase, as phase_default_info does: a custom phase can replace
     # `write_executable` under another name.
     extra_environment = {}
-    for phase_name in dir(p):
-        phase = getattr(p, phase_name)
-        extra_environment.update(getattr(phase, "coverage_environment", {}))
+    if ctx.configuration.coverage_enabled:
+        for phase_name in dir(p):
+            phase = getattr(p, phase_name)
+            extra_environment.update(getattr(phase, "coverage_environment", {}))
     return struct(
         external_providers = {
             "RunEnvironmentInfo": run_environment_info(ctx, extra_environment = extra_environment),

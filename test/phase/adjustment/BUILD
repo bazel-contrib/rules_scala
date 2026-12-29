@@ -7,7 +7,8 @@ load(
     "adjustment_replace_singleton",
     "adjustment_scala_library",
     "adjustment_singleton",
-    "launcher_environment_test",
+    "launcher_coverage_environment_test",
+    "launcher_no_coverage_environment_test",
 )
 
 adjustment_singleton(
@@ -41,8 +42,13 @@ adjustment_launcher_scala_binary(
     main_class = "scalarules.test.phase.adjustment.PhaseLibrary",
 )
 
-launcher_environment_test(
-    name = "PhaseBinaryLauncherEnvironmentTest",
+launcher_coverage_environment_test(
+    name = "PhaseBinaryLauncherCoverageEnvironmentTest",
+    target_under_test = ":PhaseBinaryLauncher",
+)
+
+launcher_no_coverage_environment_test(
+    name = "PhaseBinaryLauncherNoCoverageEnvironmentTest",
     target_under_test = ":PhaseBinaryLauncher",
 )
 

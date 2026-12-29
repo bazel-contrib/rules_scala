@@ -114,9 +114,18 @@ def _launcher_environment_test_impl(ctx):
     environment = analysistest.target_under_test(env)[RunEnvironmentInfo].environment
     asserts.equals(
         env,
-        "env from phase_custom_launcher",
+        "env from phase_custom_launcher" if ctx.attr.coverage else None,
         environment.get("CUSTOM_LAUNCHER"),
     )
     return analysistest.end(env)
 
-launcher_environment_test = analysistest.make(_launcher_environment_test_impl)
+def _make_launcher_environment_test(coverage):
+    return analysistest.make(
+        _launcher_environment_test_impl,
+        attrs = {"coverage": attr.bool(default = coverage)},
+        config_settings = {"//command_line_option:collect_code_coverage": coverage},
+    )
+
+launcher_coverage_environment_test = _make_launcher_environment_test(True)
+
+launcher_no_coverage_environment_test = _make_launcher_environment_test(False)
