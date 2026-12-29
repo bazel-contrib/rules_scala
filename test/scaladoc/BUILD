@@ -86,7 +86,13 @@ sh_test(
          "//:MODULE.bazel",
          "//test/expect_build_failure:nested_bazel.sh"
     ],
-    tags = ["local", "no-release", "requires-network"],
+    tags = [
+        "local",
+        "no-release",
+        "requires-network",
+        "resources:nested_base1_lock:1",
+        "resources:nested_bazel:1",
+    ],
 )
 
 # Test that scaladoc for intransitive deps generates docs only for B (not A).
@@ -103,7 +109,13 @@ sh_test(
          "//:MODULE.bazel",
          "//test/expect_build_failure:nested_bazel.sh"
     ],
-    tags = ["local", "no-release", "requires-network"],
+    tags = [
+        "local",
+        "no-release",
+        "requires-network",
+        "resources:nested_base1_lock:1",
+        "resources:nested_bazel:1",
+    ],
 )
 
 # Test that scaladoc for transitive external deps works (just build succeeds).

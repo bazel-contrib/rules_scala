@@ -49,7 +49,7 @@ _resolve_runfile() {
 }
 replacement_path="$(_resolve_runfile "${replacement_relpath}")"
 
-nested_bazel_setup "rules_scala_disappearing_class_output_base"
+nested_bazel_setup "nested_base0"
 
 class_provider_path="${NESTED_BAZEL_WORKSPACE}/${class_provider_relpath}"
 restore() {

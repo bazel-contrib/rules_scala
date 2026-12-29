@@ -115,6 +115,8 @@ sh_test(
         "local",
         "no-release",
         "requires-network",
+        "resources:nested_base2_lock:1",
+        "resources:nested_bazel:1",
     ],
 )
 

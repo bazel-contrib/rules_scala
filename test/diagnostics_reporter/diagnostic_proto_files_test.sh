@@ -24,7 +24,7 @@ if [[ "${#fixtures[@]}" -eq 0 ]]; then
   exit 2
 fi
 
-nested_bazel_setup "rules_scala_diagnostics_reporter_output_base"
+nested_bazel_setup "nested_base2"
 
 # Swallowing this build's exit code doesn't make the check blind: the
 # verifier below asserts each fixture's specific diagnostic message, so if a

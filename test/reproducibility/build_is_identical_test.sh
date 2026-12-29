@@ -41,8 +41,8 @@ hash1="$(mktemp)"
 hash2="$(mktemp)"
 
 nested_bazel_run clean
-nested_bazel_run build test/...
-nested_bazel_run build --collect_code_coverage -- "${coverage_packages[@]}"
+nested_bazel_run build --disk_cache= test/...
+nested_bazel_run build --disk_cache= --collect_code_coverage -- "${coverage_packages[@]}"
 jar_md5_sum > "${hash1}"
 
 nested_bazel_run clean

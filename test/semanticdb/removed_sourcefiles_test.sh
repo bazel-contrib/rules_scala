@@ -13,7 +13,7 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
-nested_bazel_setup "rules_scala_semanticdb_output_base"
+nested_bazel_setup "nested_base2"
 
 rule_label="//test/semanticdb:lib_with_tempsrc"
 toolchain_arg="--extra_toolchains=//test/semanticdb:semanticdb_nobundle_toolchain"

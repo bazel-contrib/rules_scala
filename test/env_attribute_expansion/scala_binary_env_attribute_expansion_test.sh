@@ -36,7 +36,7 @@ for candidate in \
   fi
 done
 
-nested_bazel_setup "rules_scala_env_attribute_expansion_output_base"
+nested_bazel_setup "nested_base0"
 
 bindir="$(nested_bazel_run info bazel-bin)"
 bindir="bazel-out/${bindir#*/bazel-out/}"

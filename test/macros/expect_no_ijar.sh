@@ -29,7 +29,7 @@ if [[ -z "${target}" || -z "${ijar_relpath}" || "${#scala_versions[@]}" -eq 0 ]]
   exit 2
 fi
 
-nested_bazel_setup "rules_scala_expect_no_ijar_output_base"
+nested_bazel_setup "nested_base2"
 
 for scala_version in "${scala_versions[@]}"; do
   repo_env="--repo_env=SCALA_VERSION=${scala_version}"

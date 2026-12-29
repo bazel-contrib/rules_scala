@@ -44,7 +44,7 @@ if [[ -z "${toolchain}" || -z "${is_bundle}" || -z "${scala_epoch}" ]]; then
   exit 2
 fi
 
-nested_bazel_setup "rules_scala_semanticdb_output_base"
+nested_bazel_setup "nested_base2"
 
 # "${extra_args[@]}" errors under `set -u` on bash 3.2 (macOS's system bash)
 # when extra_args is empty (the scala2 case passes no extra args), so it's

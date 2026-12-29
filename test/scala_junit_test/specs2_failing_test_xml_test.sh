@@ -12,7 +12,7 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
-nested_bazel_setup "rules_scala_specs2_failing_test_xml_output_base"
+nested_bazel_setup "nested_base1"
 
 set +e
 nested_bazel_run test \

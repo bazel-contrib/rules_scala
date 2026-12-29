@@ -15,7 +15,7 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
-nested_bazel_setup "rules_scala_argument_file_in_runner_output_base"
+nested_bazel_setup "nested_base0"
 
 target="//test/src/main/scala/scalarules/test/large_classpath:largeClasspath"
 runner_relpath="test/src/main/scala/scalarules/test/large_classpath/largeClasspath"
