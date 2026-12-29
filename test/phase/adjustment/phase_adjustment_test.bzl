@@ -2,6 +2,7 @@
 This test makes sure custom phases can be inserted to the desired position through phase API
 """
 
+load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
 load(
     "//scala:advanced_usage/providers.bzl",
     _ScalaRulePhase = "ScalaRulePhase",
@@ -107,3 +108,15 @@ adjustment_launcher_singleton = rule(
 )
 
 adjustment_launcher_scala_binary = _make_scala_binary(ext_adjustment_launcher)
+
+def _launcher_environment_test_impl(ctx):
+    env = analysistest.begin(ctx)
+    environment = analysistest.target_under_test(env)[RunEnvironmentInfo].environment
+    asserts.equals(
+        env,
+        "env from phase_custom_launcher",
+        environment.get("CUSTOM_LAUNCHER"),
+    )
+    return analysistest.end(env)
+
+launcher_environment_test = analysistest.make(_launcher_environment_test_impl)

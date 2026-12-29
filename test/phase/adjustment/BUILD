@@ -7,6 +7,7 @@ load(
     "adjustment_replace_singleton",
     "adjustment_scala_library",
     "adjustment_singleton",
+    "launcher_environment_test",
 )
 
 adjustment_singleton(
@@ -38,6 +39,11 @@ adjustment_launcher_scala_binary(
     name = "PhaseBinaryLauncher",
     srcs = ["PhaseLibrary.scala"],
     main_class = "scalarules.test.phase.adjustment.PhaseLibrary",
+)
+
+launcher_environment_test(
+    name = "PhaseBinaryLauncherEnvironmentTest",
+    target_under_test = ":PhaseBinaryLauncher",
 )
 
 # args go through shell tokenization, so a message with spaces needs quoting

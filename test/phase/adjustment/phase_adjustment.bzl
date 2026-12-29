@@ -40,6 +40,9 @@ def phase_custom_launcher(ctx, p):
         output = ctx.outputs.custom_output,
         content = "info from phase_custom_launcher",
     )
+    return struct(
+        coverage_environment = {"CUSTOM_LAUNCHER": "env from phase_custom_launcher"},
+    )
 
 def phase_check_replacement(ctx, p):
     final_info = ""
