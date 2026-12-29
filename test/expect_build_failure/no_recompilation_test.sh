@@ -46,9 +46,11 @@ fi
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 nested_bazel_setup "nested_base0"
 
-toolchain_args=()
+# A disk cache hit in the first build can cause a recompilation in the second
+# one, and a hit in the second build can hide one.
+build_args=("--disk_cache=")
 if [[ -n "${extra_toolchain}" ]]; then
-  toolchain_args+=("--extra_toolchains=${extra_toolchain}")
+  build_args+=("--extra_toolchains=${extra_toolchain}")
 fi
 
 changed_file_path="${NESTED_BAZEL_WORKSPACE}/${changed_file}"
@@ -60,7 +62,7 @@ restore() {
 }
 trap restore EXIT
 
-if ! initial_output="$(nested_bazel_run build ${toolchain_args[@]+"${toolchain_args[@]}"} "${target}" 2>&1)"; then
+if ! initial_output="$(nested_bazel_run build "${build_args[@]}" "${target}" 2>&1)"; then
   echo "Expected initial build of ${target} to succeed." >&2
   echo "${initial_output}" >&2
   exit 1
@@ -79,8 +81,7 @@ if cmp -s "${backup_path}" "${changed_file_path}"; then
   exit 1
 fi
 
-# No disk cache: a cache hit could hide a recompilation.
-if ! second_output="$(nested_bazel_run build --disk_cache= ${toolchain_args[@]+"${toolchain_args[@]}"} "${target}" --subcommands 2>&1)"; then
+if ! second_output="$(nested_bazel_run build "${build_args[@]}" "${target}" --subcommands 2>&1)"; then
   echo "Expected second build of ${target} to succeed after changing ${changed_file}." >&2
   echo "${second_output}" >&2
   exit 1

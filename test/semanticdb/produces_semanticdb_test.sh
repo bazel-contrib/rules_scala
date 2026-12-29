@@ -53,6 +53,11 @@ build_args=("--extra_toolchains=${toolchain}")
 if [[ "${#extra_args[@]}" -gt 0 ]]; then
   build_args+=("${extra_args[@]}")
 fi
+if [[ "${is_bundle}" -eq 1 ]]; then
+  # The loose .semanticdb files are not declared outputs in this mode, so a
+  # disk cache hit does not restore them.
+  build_args+=("--disk_cache=")
+fi
 
 if ! build_output="$(nested_bazel_run build "${build_args[@]}" //test/semanticdb:semantic_provider_vars_all 2>&1)"; then
   echo "Expected build of //test/semanticdb:semantic_provider_vars_all to succeed." >&2
