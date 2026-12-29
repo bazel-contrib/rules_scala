@@ -88,9 +88,9 @@ fi
 # `test/...` above skips incompatible targets silently. Naming the Windows exe
 # launcher analysis tests makes Bazel fail if they are ever skipped here.
 #
-# An end-to-end `bazel coverage` of a scala_test does not run here: with Bazel
-# 7, Bazel's Windows test wrapper (tw.exe) tries to start collect_coverage.sh as
-# a native process and fails before the test launcher runs. Bazel 8 and 9 run it.
+# An end-to-end `bazel coverage` of a scala_test does not run here: before Bazel
+# 8.5.0, Bazel's Windows test wrapper (tw.exe) tries to start collect_coverage.sh
+# as a native process and fails before the test launcher runs.
 if is_windows; then
   $runner bazel test $remote_cache_config "${test_output_flag}" \
     //test/coverage_windows_launcher:coverage_launcher_test \

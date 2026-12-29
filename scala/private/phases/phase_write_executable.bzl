@@ -137,21 +137,21 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
     if not coverage:
         return []
 
-    # A classpath over the launcher's limit (7000 characters after runfiles
-    # lookup) needs help only with the launcher of Bazel before 9.3.0. From
-    # 9.3.0 it goes to Java 9 and later in an argument file, because
-    # LauncherFileWriter records the Java version, so the runner sees every jar.
+    # From Bazel 9.3.0, the launcher passes a classpath over its limit (7000
+    # characters after runfiles lookup) to Java 9 and later in an argument file,
+    # because LauncherFileWriter records the Java version. Then the runner sees
+    # every jar.
     #
-    # Older launchers pass a jar that holds only a manifest with relative
-    # `Class-Path` entries. The runner of java_tools before v23.0 then falls back
-    # to the jars listed in JACOCO_METADATA_JAR, relative to
-    # JACOCO_JAVA_RUNFILES_ROOT, if JACOCO_IS_JAR_WRAPPED is set (it first prints
-    # a MalformedURLException for the relative entries). RunEnvironmentInfo
-    # values are not expanded at run time, so both paths are relative to the
-    # test's working directory, the workspace directory of the runfiles tree. The
-    # fallback therefore needs a runfiles tree (`--enable_runfiles`). The runner
-    # of java_tools v23.0 (rules_java 10.0.0) has no such fallback: with an older
-    # launcher its report is empty.
+    # Older launchers, and newer ones for Java 8 or a runtime without a version,
+    # pass a jar that holds only a manifest with relative `Class-Path` entries.
+    # The runner of java_tools before v23.0 then falls back to the jars listed in
+    # JACOCO_METADATA_JAR, relative to JACOCO_JAVA_RUNFILES_ROOT, if
+    # JACOCO_IS_JAR_WRAPPED is set (it first prints a MalformedURLException for
+    # the relative entries). RunEnvironmentInfo values are not expanded at run
+    # time, so both paths are relative to the test's working directory, the
+    # workspace directory of the runfiles tree. The fallback therefore needs a
+    # runfiles tree (`--enable_runfiles`). The runner of java_tools v23.0
+    # (rules_java 10.0.0) has no such fallback, so its report is then empty.
     jacoco_metadata_file = ctx.actions.declare_file(
         "%s.jacoco_metadata.txt" % ctx.attr.name,
         sibling = executable,
