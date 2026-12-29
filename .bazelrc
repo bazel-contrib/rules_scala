@@ -73,16 +73,21 @@ test --local_resources=lane3_lock=1 --local_resources=lane4_lock=1 --local_resou
 
 # Caps each group of nested-bazel tests that share one nested output base (see
 # the "resources:<group>_lock:1" tag on each) at one running test at a time.
-# Tests in different groups still run together. Tests that write into the
-# source tree stay "exclusive" instead, so they run after the outer build ends.
+# Tests that edit files which other tests read stay "exclusive" instead.
 # These caps and the lane caps above apply only with --local_test_jobs=0 (the
 # default), see .bazelci/presubmit.yml.
 test --local_resources=nested_base0_lock=1 --local_resources=nested_base1_lock=1
 test --local_resources=nested_base2_lock=1 --local_resources=bzlmod_macros_lock=1
 test --local_resources=coverage_lock=1 --local_resources=cross_build_lock=1
 test --local_resources=fetch_sources_lock=1 --local_resources=scala_config_lock=1
+test --local_resources=compiler_sources_integrity_lock=1
+test --local_resources=standalone_root_build_lock=1
 
 # With --local_test_jobs=0, at most four tests with the
 # "resources:nested_bazel:1" tag can run at the same time.
 # Each nested build can use all CPUs and large amounts of memory.
 test --local_resources=nested_bazel=4
+
+# A test that waits for one of these resources uses a job. With the default of
+# one job for each CPU, the tests that wait can block the other tests.
+test --jobs=100

@@ -51,6 +51,8 @@ tasks:
       # Bazel ignores the "resources:<name>:<n>" test tags when this is more
       # than 0, and bazelci.py sets it to more than 0.
       - "--local_test_jobs=0"
+      # bazelci.py also overrides the `--jobs` value from .bazelrc.
+      - "--jobs=100"
   macos:
     name: "bazel test //..."
     platform: macos
@@ -59,6 +61,7 @@ tasks:
     test_flags:
       # See the ubuntu2004 task.
       - "--local_test_jobs=0"
+      - "--jobs=100"
   jvm_import_external_cache_bazel_8:
     # The tests skip before Bazel 8.3. USE_BAZEL_VERSION must reach the Bazel they start.
     name: "jvm_import_external repo contents cache (Bazel 8.x)"

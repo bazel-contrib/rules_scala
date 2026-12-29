@@ -34,7 +34,8 @@ _NESTED_BAZEL_TAGS = [
     "local",
     "no-release",
     "requires-network",
-    "exclusive",
+    "resources:compiler_sources_integrity_lock:1",
+    "resources:nested_bazel:1",
 ]
 
 # Mirrors scala/private/macros/compiler_sources_integrity.bzl's URL_PREFIX and

@@ -18,11 +18,12 @@ _NESTED_BAZEL_DATA = [
 # can't be listed as `data` to invalidate the cache the normal way. See
 # test/scala_proto_library_action_label/BUILD.
 _NESTED_BAZEL_TAGS = [
-    "exclusive",
     "external",
     "local",
     "no-release",
     "requires-network",
+    "resources:nested_bazel:1",
+    "resources:standalone_root_build_lock:1",
     "skip-toolchain-sweep",
 ]
 
