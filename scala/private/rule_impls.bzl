@@ -213,10 +213,7 @@ def java_bin(ctx):
     return javabin
 
 def java_bin_windows(ctx):
-    java_runtime = specified_java_runtime(
-        ctx,
-        default_runtime = ctx.attr._java_runtime[java_common.JavaRuntimeInfo],
-    )
+    java_runtime = _java_runtime(ctx)
 
     if paths.is_absolute(java_runtime.java_executable_runfiles_path):
         java_bin = java_runtime.java_executable_runfiles_path
@@ -224,6 +221,16 @@ def java_bin_windows(ctx):
         java_bin = rlocationpath_from_rootpath(ctx, java_runtime.java_executable_runfiles_path)
 
     return java_bin
+
+def java_version(ctx):
+    """Returns the feature version of the Java runtime, or 0 if it is unknown."""
+    return _java_runtime(ctx).version
+
+def _java_runtime(ctx):
+    return specified_java_runtime(
+        ctx,
+        default_runtime = ctx.attr._java_runtime[java_common.JavaRuntimeInfo],
+    )
 
 def is_windows(ctx):
     return ctx.configuration.host_path_separator == ";"

@@ -17,6 +17,16 @@ def _exe_launcher_argv(env):
     asserts.equals(env, 1, len(actions), "number of ExeLauncher actions")
     return actions[0].argv if actions else []
 
+def _assert_records_java_version(env, argv):
+    # The last argument. The launcher needs it to put a long classpath in an
+    # argument file (Java 9 and later) rather than in a manifest-only jar.
+    version = argv[-1] if argv else ""
+    asserts.true(
+        env,
+        version.isdigit() and int(version) > 8,
+        "ExeLauncher should get the Java version as last argument, got %s" % argv,
+    )
+
 def _coverage_launcher_test_impl(ctx):
     env = analysistest.begin(ctx)
     target = analysistest.target_under_test(env)
@@ -32,6 +42,7 @@ def _coverage_launcher_test_impl(ctx):
         ctx.attr.main_class in argv,
         "ExeLauncher should not start %s directly, got %s" % (ctx.attr.main_class, argv),
     )
+    _assert_records_java_version(env, argv)
     environment = target[RunEnvironmentInfo].environment
     asserts.equals(
         env,
@@ -40,8 +51,8 @@ def _coverage_launcher_test_impl(ctx):
         "RunEnvironmentInfo JACOCO_MAIN_CLASS",
     )
 
-    # The launcher wraps a long classpath in a manifest-only jar. These make the
-    # runner fall back to the jars in the metadata file.
+    # Before Bazel 9.3.0 the launcher wraps a long classpath in a manifest-only
+    # jar. These make the runner fall back to the jars in the metadata file.
     asserts.equals(env, "1", environment.get("JACOCO_IS_JAR_WRAPPED"), "JACOCO_IS_JAR_WRAPPED")
     asserts.equals(env, ".", environment.get("JACOCO_JAVA_RUNFILES_ROOT"), "JACOCO_JAVA_RUNFILES_ROOT")
     metadata = [
@@ -94,6 +105,7 @@ def _no_coverage_launcher_test_impl(ctx):
         _JACOCO_RUNNER in argv,
         "ExeLauncher should not start %s without coverage, got %s" % (_JACOCO_RUNNER, argv),
     )
+    _assert_records_java_version(env, argv)
     asserts.false(
         env,
         "JACOCO_MAIN_CLASS" in target[RunEnvironmentInfo].environment,

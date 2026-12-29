@@ -21,6 +21,19 @@ bazel coverage \
 
 This should produce a single `bazel-out/_coverage/_coverage_report.dat` from all coverage files that are generated.
 
+## Windows
+
+`bazel coverage` works on Windows with Bazel 8 and later. Bazel 7 fails before
+the test starts, because its test wrapper tries to run `collect_coverage.sh` as
+a Windows program.
+
+Bazel before 9.3.0 needs more for a test whose classpath is longer than 7000
+characters:
+
+- Pass `--enable_runfiles`. Without it, the coverage report is empty.
+- Use a `rules_java` version before 10.0.0. With 10.0.0 and later, the report is
+  empty even with `--enable_runfiles`.
+
 ## Processing coverage reports
 
 You can install the [`lcov`](https://github.com/linux-test-project/lcov) package (that supports the format Bazel uses for coverage reports) to have access to additional tools:

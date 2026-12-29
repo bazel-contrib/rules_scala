@@ -25,6 +25,7 @@ load(
     "is_windows",
     "java_bin",
     "java_bin_windows",
+    "java_version",
     "runfiles_root",
 )
 
@@ -127,7 +128,7 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
         outputs = [executable],
         inputs = [cpfile],
         executable = ctx.attr._exe.files_to_run.executable,
-        arguments = [executable.path, ctx.workspace_name, java_for_exe, start_class, cpfile.path, jvm_flags_str],
+        arguments = [executable.path, ctx.workspace_name, java_for_exe, start_class, cpfile.path, jvm_flags_str, str(java_version(ctx))],
         env = specifiedEnv,
         mnemonic = "ExeLauncher",
         progress_message = "Creating exe launcher",
@@ -136,18 +137,21 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
     if not coverage:
         return []
 
-    # The launcher passes a classpath longer than its limit (7000 characters
-    # after runfiles lookup) to Java as a jar that holds only a manifest with
-    # relative `Class-Path` entries. Then the runner's class loader sees only
-    # that jar and finds no instrumented classes. With JACOCO_IS_JAR_WRAPPED,
-    # the runner reads the manifest instead, fails to parse the relative entries
-    # as URLs (it prints the MalformedURLException), and falls back to the jars
-    # listed in JACOCO_METADATA_JAR, relative to JACOCO_JAVA_RUNFILES_ROOT.
-    # RunEnvironmentInfo values are not expanded at run time, so both paths are
-    # relative to the test's working directory, the workspace directory of the
-    # runfiles tree. The fallback therefore needs a runfiles tree
-    # (`--enable_runfiles`). A classpath under the limit has several entries,
-    # which the runner uses directly.
+    # A classpath over the launcher's limit (7000 characters after runfiles
+    # lookup) needs help only with the launcher of Bazel before 9.3.0. From
+    # 9.3.0 it goes to Java 9 and later in an argument file, because
+    # LauncherFileWriter records the Java version, so the runner sees every jar.
+    #
+    # Older launchers pass a jar that holds only a manifest with relative
+    # `Class-Path` entries. The runner of java_tools before v23.0 then falls back
+    # to the jars listed in JACOCO_METADATA_JAR, relative to
+    # JACOCO_JAVA_RUNFILES_ROOT, if JACOCO_IS_JAR_WRAPPED is set (it first prints
+    # a MalformedURLException for the relative entries). RunEnvironmentInfo
+    # values are not expanded at run time, so both paths are relative to the
+    # test's working directory, the workspace directory of the runfiles tree. The
+    # fallback therefore needs a runfiles tree (`--enable_runfiles`). The runner
+    # of java_tools v23.0 (rules_java 10.0.0) has no such fallback: with an older
+    # launcher its report is empty.
     jacoco_metadata_file = ctx.actions.declare_file(
         "%s.jacoco_metadata.txt" % ctx.attr.name,
         sibling = executable,
@@ -155,9 +159,9 @@ def _write_executable_windows(ctx, executable, rjars, main_class, jvm_flags, wra
     ctx.actions.write(jacoco_metadata_file, "\n".join([j.short_path for j in rjars.to_list()]))
 
     return struct(
-        # Bazel's Windows java launcher does not export JACOCO_MAIN_CLASS
-        # either (bazelbuild/bazel#32479), so the runner would not find the
-        # main class.
+        # The Windows java launcher of Bazel up to 9.4.0 does not export
+        # JACOCO_MAIN_CLASS (fixed after that by bazelbuild/bazel#32480), so the
+        # runner would not find the main class.
         coverage_environment = {
             "JACOCO_IS_JAR_WRAPPED": "1",
             "JACOCO_JAVA_RUNFILES_ROOT": ".",
