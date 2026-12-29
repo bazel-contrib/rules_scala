@@ -33,6 +33,7 @@ def merge_jars_to_output(ctx, output, jars):
         mnemonic = "ScalaDeployJar",
         progress_message = progress_message,
         arguments = [args],
+        execution_requirements = {"supports-path-mapping": "1"},
     )
 
 def phase_merge_jars(ctx, p):
