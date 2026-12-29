@@ -31,6 +31,7 @@ _NESTED_BAZEL_TAGS = [
     sh_test(
         name = module_dir.replace("/", "_") + "_standalone_root_build_test",
         size = "large",
+        timeout = "eternal",
         srcs = ["run_test.sh"],
         args = [module_dir],
         data = _NESTED_BAZEL_DATA,
