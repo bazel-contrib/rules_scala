@@ -1,0 +1,38 @@
+load("//scala:scala.bzl", "scala_library")
+load(":dependency_analyzer_test.bzl", "plugin_in_exec_config_test")
+
+# One Scala 2 and one Scala 3 version besides the default, since the plugin
+# has different sources for each.
+_SCALA_VERSIONS = [
+    "2.13.18",
+    "3.3.9",
+]
+
+scala_library(
+    name = "lib",
+    srcs = ["Lib.scala"],
+)
+
+plugin_in_exec_config_test(
+    name = "plugin_in_exec_config_test",
+    size = "small",
+    target_under_test = ":lib",
+)
+
+[
+    scala_library(
+        name = "lib_" + version.replace(".", "_"),
+        srcs = ["Lib.scala"],
+        scala_version = version,
+    )
+    for version in _SCALA_VERSIONS
+]
+
+[
+    plugin_in_exec_config_test(
+        name = "plugin_in_exec_config_%s_test" % version.replace(".", "_"),
+        size = "small",
+        target_under_test = ":lib_" + version.replace(".", "_"),
+    )
+    for version in _SCALA_VERSIONS
+]
