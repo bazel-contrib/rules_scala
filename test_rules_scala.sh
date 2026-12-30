@@ -88,19 +88,29 @@ fi
 $runner bazel build $remote_cache_config //test/binary_in_genrule:ScalaBinaryInGenrule --nolegacy_external_runfiles
 
 test_scala_binary_prefers_own_runfiles_manifest() {
-  local callers_manifest="$PWD/BUILD"
+  local callers_runfiles
 
+  bazel build $remote_cache_config //test:HelloLibTest || return
   bazel build $remote_cache_config //test:ScalaBinary --noenable_runfiles || return
-  JAVA_RUNFILES=/nonexistent RUNFILES_MANIFEST_FILE="$callers_manifest" \
+  callers_runfiles="$(bazel info bazel-bin)/test/HelloLibTest.runfiles"
+  JAVA_RUNFILES="$callers_runfiles" RUNFILES_MANIFEST_FILE="$callers_runfiles/MANIFEST" \
     "$(bazel info bazel-bin)/test/ScalaBinary"
 }
 
-test_scala_binary_in_dir_with_space_and_hash() {
-  local argsfile_toolchain="$1"
+test_scala_binary_javabin_runs_alone() {
+  local binary runfiles
+
+  bazel build $remote_cache_config //test:ScalaBinary || return
+  binary="$(bazel info bazel-bin)/test/ScalaBinary"
+  runfiles="$binary.runfiles"
+  JAVA_RUNFILES="$runfiles" TEST_SRCDIR="$runfiles" "$("$binary" --print_javabin)" -version
+}
+
+test_scala_binary_in_dir() {
   local dir result=0
 
-  bazel build $remote_cache_config //test:ScalaBinary "$argsfile_toolchain" || return
-  dir="$(mktemp -d "${TMPDIR:-/tmp}/a #b.XXXXXX")"
+  bazel build $remote_cache_config //test:ScalaBinary "${@:2}" || return
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/$1.XXXXXX")"
   cp -RL "$(bazel info bazel-bin)/test/ScalaBinary"{,.runfiles} "$dir"
   (cd / && "$dir/ScalaBinary" --classpath_limit=0) || result=$?
   rm -rf "$dir"
@@ -116,7 +126,9 @@ if ! is_windows; then
   $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles
   $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles $argsfile_toolchain
   $runner test_scala_binary_prefers_own_runfiles_manifest
-  $runner test_scala_binary_in_dir_with_space_and_hash $argsfile_toolchain
+  $runner test_scala_binary_javabin_runs_alone
+  $runner test_scala_binary_in_dir "a b"
+  $runner test_scala_binary_in_dir "a #b" $argsfile_toolchain
 fi
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"

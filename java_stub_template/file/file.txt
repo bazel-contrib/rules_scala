@@ -179,23 +179,22 @@ if is_windows; then
 fi
 
 export JAVA_RUNFILES
-# The caller's manifest may belong to another binary, so it comes after our own.
-for manifest in "$JAVA_RUNFILES/MANIFEST" "$self.runfiles_manifest" "$RUNFILES_MANIFEST_FILE" "$JAVA_RUNFILES/MANIFEST"; do
-  [[ -f "$manifest" ]] && break
-done
-export RUNFILES_MANIFEST_FILE="$manifest"
 export RUNFILES_MANIFEST_ONLY=%runfiles_manifest_only%
+manifest="$JAVA_RUNFILES/MANIFEST"
 # With --noenable_runfiles, `bazel run` still creates empty directories, so look for a file.
-if [[ ! -e "$JAVA_RUNFILES/%java_wrapper%" && -f "$RUNFILES_MANIFEST_FILE" ]]; then
-  RUNFILES_MANIFEST_ONLY=1
+if [[ ! -e "$JAVA_RUNFILES/%java_wrapper%" ]]; then
+  # Inherited variables may belong to another binary, so our own manifest comes first.
+  for manifest in "$self.runfiles_manifest" "$JAVA_RUNFILES/MANIFEST" "$RUNFILES_MANIFEST_FILE"; do
+    [[ -f "$manifest" ]] && RUNFILES_MANIFEST_ONLY=1 && break
+  done
 fi
+export RUNFILES_MANIFEST_FILE="$manifest"
 
 # Prints the manifest's path for each runfile named on stdin.
 function manifest_paths() {
   awk '
-    !lookup { key = $1; sub(/^ ?[^ ]* /, ""); path[key] = $0; next }
     # The manifest writes a space in a name as \s.
-    { gsub(/ /, "\\s") }
+    !lookup { key = $1; gsub(/\\s/, " ", key); sub(/^ ?[^ ]* /, ""); path[key] = $0; next }
     !($0 in path) {
       print "cannot find runfile " $0 " in " ENVIRON["RUNFILES_MANIFEST_FILE"] > "/dev/stderr"
       exit 1
@@ -338,7 +337,7 @@ function create_and_run_classpath_jar() {
     MANIFEST_FILE="$(cygpath --windows "$MANIFEST_FILE")"
   fi
   JARBIN="${JARBIN:-$(rlocation "$1")}"
-  $JARBIN cvfm "$MANIFEST_JAR_FILE" "$MANIFEST_FILE" >/dev/null || \
+  "$JARBIN" cvfm "$MANIFEST_JAR_FILE" "$MANIFEST_FILE" >/dev/null || \
     die "ERROR: $self failed because $JARBIN failed"
 
   # Execute JAVA command

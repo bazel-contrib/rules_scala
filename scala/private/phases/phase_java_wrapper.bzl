@@ -6,6 +6,7 @@
 # `scalacopts` and restores terminal settings on exit. phase_write_executable
 # uses the wrapper for the Unix launcher.
 #
+load("//scala/private:rule_impls.bzl", _java_bin = "java_bin")
 
 def phase_java_wrapper_repl(ctx, p):
     args = struct(
@@ -53,10 +54,12 @@ def _phase_java_wrapper(
         output = wrapper,
         content = """#!/usr/bin/env bash
 {preamble}
+DEFAULT_JAVABIN=${{DEFAULT_JAVABIN:-{javabin}}}
 {exec_str}${{REAL_EXTERNAL_JAVA_BIN:-"$DEFAULT_JAVABIN"}} "$@" {args}
 """.format(
             preamble = wrapper_preamble,
             exec_str = exec_str,
+            javabin = _java_bin(ctx),
             args = args,
         ),
         is_executable = True,
