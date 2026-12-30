@@ -1,1 +1,4 @@
 import ../../../.bazelrc
+
+# The `source_fingerprint` rule of the main module fails on a `bazel-*` link here.
+build --symlink_prefix=/

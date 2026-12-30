@@ -161,7 +161,8 @@ def _hash_files(repository_ctx, root, files, dirs):
         # reject a path argument once the expression has started.
         #
         # `/usr/bin` goes first because Windows has its own `find` and `sort`.
-        ["sh", "-c", 'PATH="/usr/bin:$PATH"; find %s %s \\( %s \\) -prune -o -type f -print | LC_ALL=C sort | xargs sha256sum' % (
+        # macOS 14 and earlier have no `sha256sum`.
+        ["sh", "-c", 'PATH="/usr/bin:$PATH"; sha="sha256sum"; command -v $sha >/dev/null || sha="shasum -a 256"; find %s %s \\( %s \\) -prune -o -type f -print | LC_ALL=C sort | xargs $sha' % (
             " ".join(files),
             " ".join(dirs),
             prune,

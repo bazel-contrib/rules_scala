@@ -4,3 +4,6 @@ import ../../.bazelrc
 # extension. As a result, `--repo_env=SCALA_VERSION` values from test cases
 # change the `MODULE.bazel.lock` file.
 common --lockfile_mode=update
+
+# The `source_fingerprint` rule of the main module fails on a `bazel-*` link here.
+build --symlink_prefix=/

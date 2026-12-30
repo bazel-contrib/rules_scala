@@ -7,3 +7,6 @@ import ../.bazelrc
 # whatever JDK the importing checkout's own baseline moves to.
 build --tool_java_language_version=17
 build --tool_java_runtime_version=17
+
+# The `source_fingerprint` rule of the main module fails on a `bazel-*` link here.
+build --symlink_prefix=/
