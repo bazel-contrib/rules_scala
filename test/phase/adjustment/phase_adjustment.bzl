@@ -30,6 +30,20 @@ def phase_being_replaced(ctx, p):
         info = "unexpected info from phase_being_replaced",
     )
 
+def phase_custom_launcher(ctx, p):
+    ctx.actions.write(
+        output = p.declare_executable.executable,
+        content = "",
+        is_executable = True,
+    )
+    ctx.actions.write(
+        output = ctx.outputs.custom_output,
+        content = "info from phase_custom_launcher",
+    )
+    return struct(
+        coverage_environment = {"CUSTOM_LAUNCHER": "env from phase_custom_launcher"},
+    )
+
 def phase_check_replacement(ctx, p):
     final_info = ""
     if getattr(p, "replace"):

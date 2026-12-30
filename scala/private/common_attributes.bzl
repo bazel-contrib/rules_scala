@@ -55,6 +55,10 @@ common_attrs.update({
             "//third_party/dependency_analyzer/src/main:dependency_analyzer"
         ),
         allow_files = [".jar"],
+        # The plugin only runs inside scalac, which is built for the exec
+        # configuration too. `scala_version` has universal scope, so the
+        # plugin still matches the target's Scala version.
+        cfg = "exec",
         mandatory = False,
     ),
     "unused_dependency_checker_mode": attr.string(

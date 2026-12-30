@@ -18,7 +18,7 @@ import java.nio.file.Paths;
 @AutoBazelRepository
 public class LauncherFileWriter {
   public static void main(String[] args) throws IOException {
-    Preconditions.require(args.length == 6);
+    Preconditions.require(args.length == 7);
 
     final String location = args[0];
     final String workspaceName = args[1];
@@ -27,6 +27,7 @@ public class LauncherFileWriter {
     final String javaStartClass = args[3];
     final String cpFile = args[4];
     final List<String> jvmFlags = Arrays.asList(args[5].split(";"));
+    final String javaVersion = args[6];
     final String classpath = Files.readAllLines(Paths.get(cpFile)).get(0);
 
     LaunchInfo launchInfo =
@@ -39,6 +40,9 @@ public class LauncherFileWriter {
             .addKeyValuePair("java_start_class", javaStartClass)
             .addKeyValuePair("classpath", classpath) //Expects rootpath location
             .addJoinedValues("jvm_flags", "\t", jvmFlags)
+            // From Bazel 9.3.0, a long classpath goes to Java 9 and later in an argument file.
+            // Without a version the launcher wraps it in a jar.
+            .addKeyValuePair("java_version", javaVersion)
             .build();
 
     Runfiles runfiles = Runfiles.preload()

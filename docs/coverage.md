@@ -21,6 +21,21 @@ bazel coverage \
 
 This should produce a single `bazel-out/_coverage/_coverage_report.dat` from all coverage files that are generated.
 
+## Windows
+
+`bazel coverage` works on Windows with Bazel 8.5.0 and later. Older versions fail
+before the test starts, because their test wrapper tries to run
+`collect_coverage.sh` as a Windows program.
+
+A test whose classpath is longer than 7000 characters needs more with Bazel
+before 9.3.0, and with later versions if it runs on Java 8 or on a `java_runtime`
+that does not set `version`:
+
+- Pass `--enable_runfiles`. Without it, the test fails with a
+  `FileNotFoundException` for its `.jacoco_metadata.txt` file.
+- Use a `rules_java` version before 10.0.0. With 10.0.0 and later, the report is
+  empty even with `--enable_runfiles`.
+
 ## Processing coverage reports
 
 You can install the [`lcov`](https://github.com/linux-test-project/lcov) package (that supports the format Bazel uses for coverage reports) to have access to additional tools:

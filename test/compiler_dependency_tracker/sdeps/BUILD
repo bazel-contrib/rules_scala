@@ -36,6 +36,24 @@ scala_library(
     ],
 )
 
+# Enough unused deps that an unsorted set of them is not in order by chance.
+_MANY_UNUSED_DEPS = ["many_unused_dep_%d" % i for i in range(10)]
+
+[
+    scala_library(
+        name = name,
+        srcs = ["AnotherScalaDep.scala"],
+    )
+    for name in _MANY_UNUSED_DEPS
+]
+
+scala_library(
+    name = "many_unused_deps",
+    srcs = ["IgnoredScalaDep.scala"],
+    tags = ["manual"],
+    deps = _MANY_UNUSED_DEPS,
+)
+
 scala_library(
     name = "scala_dep",
     srcs = ["ScalaDep.scala"],
@@ -58,6 +76,7 @@ scala_specs2_junit_test(
     name = "sdeps_test",
     srcs = ["SdepsTest.scala"],
     resources = [
+        ":many_unused_deps.sdeps",
         ":mixed_sources.sdeps",
         ":only_scala_sources.sdeps",
     ],

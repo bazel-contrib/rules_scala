@@ -175,7 +175,10 @@ def compile_java(ctx, source_jars, source_files, output, extra_javac_opts, provi
     )
 
 def runfiles_root(ctx):
-    return "${TEST_SRCDIR}/%s" % ctx.workspace_name
+    # The java stub template exports JAVA_RUNFILES whether it discovered the
+    # runfiles tree itself or inherited it from the environment, but only sets
+    # TEST_SRCDIR in the former case. Matches rules_java's java_binary launcher.
+    return "${JAVA_RUNFILES}/%s" % ctx.workspace_name
 
 def specified_java_compile_toolchain(ctx):
     # Aspects such as scrooge_java_aspect are not allowed public label attrs
@@ -210,10 +213,7 @@ def java_bin(ctx):
     return javabin
 
 def java_bin_rlocationpath(ctx):
-    java_runtime = specified_java_runtime(
-        ctx,
-        default_runtime = ctx.attr._java_runtime[java_common.JavaRuntimeInfo],
-    )
+    java_runtime = _java_runtime(ctx)
 
     if paths.is_absolute(java_runtime.java_executable_runfiles_path):
         java_bin = java_runtime.java_executable_runfiles_path
@@ -221,6 +221,16 @@ def java_bin_rlocationpath(ctx):
         java_bin = rlocationpath_from_rootpath(ctx, java_runtime.java_executable_runfiles_path)
 
     return java_bin
+
+def java_version(ctx):
+    """Returns the feature version of the Java runtime, or 0 if it is unknown."""
+    return _java_runtime(ctx).version
+
+def _java_runtime(ctx):
+    return specified_java_runtime(
+        ctx,
+        default_runtime = ctx.attr._java_runtime[java_common.JavaRuntimeInfo],
+    )
 
 def is_windows(ctx):
     return ctx.configuration.host_path_separator == ";"
