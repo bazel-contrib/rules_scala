@@ -20,7 +20,6 @@ load("//third_party/repositories:scala_3_9.bzl", scala_3_9_version = "scala_vers
 # expect_build_failure.bzl macros (which build a label in this same
 # workspace). These tests instead drive a nested `bazel build` from inside
 # that module directly; see success_test.sh/failure_test.sh.
-_NESTED_BAZEL_DATA = ["//test/expect_build_failure:checkout"]
 
 _NESTED_BAZEL_TAGS = [
     "no-release",
@@ -50,7 +49,7 @@ sh_test(
     name = "default_version_no_warning_test",
     size = "large",
     srcs = ["success_test.sh"],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )
 
@@ -70,7 +69,7 @@ sh_test(
             "--scala-version",
             scala_version,
         ],
-        data = _NESTED_BAZEL_DATA,
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )
     for scala_version in [
@@ -100,7 +99,7 @@ sh_test(
         "--scala-version",
         "3.1.999",
     ],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )
 
@@ -110,7 +109,7 @@ sh_test(
         size = "large",
         srcs = ["failure_test.sh"],
         args = args,
-        data = _NESTED_BAZEL_DATA,
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )
     for name, args in [

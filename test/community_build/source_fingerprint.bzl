@@ -22,10 +22,6 @@ ones that a nested build reads. `exposed_top_level_dirs_test` fails
 loudly, naming it, if a new top-level directory is in no list -- so a
 missed one shows up as a failing test, not a silently stale cache.
 
-`downstream_test` declares `fingerprint.txt` as `data`, so an edit anywhere in scope
-changes it, and `joern_test`/`dicer_test` re-run; nothing in scope changes it,
-and an unrelated rerun is served `(cached) PASSED`.
-
 Unlike a `local = True` repository rule, `repository_ctx.watch_tree` ties
 re-evaluation to Bazel's own file-watching (added in Bazel 7.1.0 specifically
 to replace `local`'s unreliable invalidation -- see
@@ -83,13 +79,8 @@ _NESTED_BUILD_ROOT_FILES = [
     "rules_scala_test_maven.json",
 ]
 
-# Test/CI/dev fixtures and repo metadata that no consumer's build and no nested
-# build in this checkout reads: directories, then loose root files. `.git` and `tmp`
-# aren't source. Bazel's own convenience symlinks (`bazel-bin`, `bazel-out`,
-# `bazel-testlogs`, `bazel-<checkout-dir-name>` -- the last one varies by
-# checkout, e.g. differs in CI) are not listed here at all;
-# exposed_top_level_dirs_test.sh skips anything matching `bazel-*` by pattern
-# instead of by name.
+# Read by no consumer's build and no nested build. exposed_top_level_dirs_test.sh
+# skips the `bazel-*` symlinks by pattern.
 _INTERNAL_ENTRIES = [
     ".bazelci",
     ".bcr",
@@ -199,7 +190,7 @@ def exposed_top_level_dirs_test(name, **kwargs):
         name = name,
         srcs = ["exposed_top_level_dirs_test.sh"],
         args = (
-            _PUBLIC_DIRS + _PUBLIC_ROOT_FILES + ["--"] +
+            _PUBLIC_DIRS + _PUBLIC_ROOT_FILES +
             _NESTED_BUILD_DIRS + _NESTED_BUILD_ROOT_FILES +
             _INTERNAL_ENTRIES + _LOCAL_ONLY_FILES
         ),

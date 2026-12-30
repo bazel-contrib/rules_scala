@@ -29,11 +29,9 @@ the outer Bazel handed this test. So the files that decide whether the test
 passes are not inputs of the test, and Bazel would serve a stale pass. These
 tests therefore name those files by hand:
 
-- the fixture's own package (globbed below); a fixture in another package
-  uses the hash of the whole checkout (`:checkout`) if `target` is a pattern,
-  because a macro cannot verify that caller `data` covers every source of a
-  pattern -- a concrete cross-package label gets fingerprinted below instead,
-  and needs `target`'s visibility to reach the caller's package;
+- the fixture's own package (globbed below). A concrete label in another package
+  is fingerprinted instead, and must be visible to the caller's package. A
+  pattern in another package uses the hash of the whole checkout (`:checkout`);
 - the toolchains a `--extra_toolchains` flag registers, by analysing the
   fixture under them (see collect_actions.bzl);
 - the repo `.bazelrc`, which CI steps append to, so two steps that differ only
@@ -199,10 +197,6 @@ def _nested_bazel_test(
         if arg.startswith("--extra_toolchains=")
     ]
 
-    # Some nested builds run no action this aspect can read: `scala_proto`
-    # generates through an aspect of its own, and a fixture that only builds
-    # toolchain deps compiles nothing at all. Such a test states why and takes
-    # the hash of the whole checkout instead.
     current_package = "//%s:" % native.package_name()
     cross_package_fixture = not absolute_target.startswith(current_package)
 
@@ -214,10 +208,9 @@ def _nested_bazel_test(
     fingerprint_target = fingerprint_target or target
     fingerprint_target_is_pattern = "..." in fingerprint_target or fingerprint_target.endswith((":all", ":*"))
 
+    # `scala_proto` generates through its own aspect, and a fixture that only builds
+    # toolchain deps compiles nothing, so neither has actions to fingerprint.
     if no_fingerprint_reason or (cross_package_fixture and fingerprint_target_is_pattern):
-        # `code_under_test` above cannot cross a Bazel package boundary, and a
-        # macro cannot prove that caller `data` covers every source of a
-        # pattern -- there's no single label to declare.
         data.append(_CHECKOUT)
     else:
         if fingerprint_target_is_pattern:

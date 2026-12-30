@@ -28,8 +28,6 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 _MODULE_BAZEL_REGEX = "[^ ]+MODULE[.]bazel"
 
-_NESTED_BAZEL_DATA = ["//test/expect_build_failure:checkout"]
-
 _NESTED_BAZEL_TAGS = [
     "resources:bzlmod_macros_lock:1",
     "resources:nested_bazel:1",
@@ -76,7 +74,10 @@ def bzlmod_macro_test(name, target, tag_lines = [], expect = None, expect_fail =
         size = "large",
         srcs = ["bzlmod_macros_test.sh"],
         args = ["$(rootpath :%s)" % config_name],
-        data = _NESTED_BAZEL_DATA + [":" + config_name],
+        data = [
+            "//test/expect_build_failure:checkout",
+            ":" + config_name,
+        ],
         tags = _NESTED_BAZEL_TAGS,
     )
 
@@ -87,6 +88,6 @@ def bzlmod_fake_root_module_test(name):
         size = "large",
         srcs = ["bzlmod_macros_test.sh"],
         args = ["--fake-root-module-tags"],
-        data = _NESTED_BAZEL_DATA,
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )

@@ -8,7 +8,6 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 # expect_build_failure.bzl macros (which build a label in this same
 # workspace). These tests instead drive a nested `bazel` from inside that
 # module directly; see run_test.sh.
-_NESTED_BAZEL_DATA = ["//test/expect_build_failure:checkout"]
 
 _NESTED_BAZEL_TAGS = [
     "no-release",
@@ -31,7 +30,7 @@ sh_test(
         "test",
         "//...",
     ],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )
 
@@ -54,6 +53,6 @@ sh_test(
         "//version_specific:scala_2_13",
         "//version_specific:scala_2_12",
     ],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )

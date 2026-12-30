@@ -6,8 +6,7 @@ load("//scala/private:bzl_library.bzl", "bzl_libraries")
 # https://github.com/bazelbuild/buildtools/blob/v8.2.1/buildifier/runner.bash.template
 exports_files(["MODULE.bazel"])
 
-# Declared inputs of nested `bazel` tests. The expect_* tests read the repo
-# config, lockfile and Bazel version.
+# Inputs of the expect_* and semanticdb nested `bazel` tests.
 exports_files([
     ".bazelrc",
     ".bazelversion",

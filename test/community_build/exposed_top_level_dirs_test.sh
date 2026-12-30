@@ -6,7 +6,7 @@
 # convenience symlinks into Bazel's output_base, whose exact name varies by
 # checkout) is skipped by pattern.
 #
-# Usage: exposed_top_level_dirs_test.sh <public-entry>... -- <internal-entry>...
+# Usage: exposed_top_level_dirs_test.sh <known-entry>...
 
 set -euo pipefail
 
@@ -17,13 +17,7 @@ source "${srcdir}/${workspace}/test/expect_build_failure/nested_bazel.sh"
 
 root="$(_nested_bazel_find_workspace)"
 
-known=()
-while [[ "$#" -gt 0 && "$1" != "--" ]]; do
-  known+=("$1")
-  shift
-done
-shift # drop --
-known+=("$@")
+known=("$@")
 
 actual="$(cd "${root}" && find . -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)"
 
