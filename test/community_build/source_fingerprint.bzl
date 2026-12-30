@@ -162,7 +162,8 @@ def _hash_files(repository_ctx, root, files, dirs):
         #
         # `/usr/bin` goes first because Windows has its own `find` and `sort`.
         # macOS 14 and earlier have no `sha256sum`.
-        ["sh", "-c", 'PATH="/usr/bin:$PATH"; sha="sha256sum"; command -v $sha >/dev/null || sha="shasum -a 256"; find %s %s \\( %s \\) -prune -o -type f -print | LC_ALL=C sort | xargs $sha' % (
+        # A link to a file, such as `test_cross_build/.bazelversion`, counts too.
+        ["sh", "-c", 'PATH="/usr/bin:$PATH"; sha="sha256sum"; command -v $sha >/dev/null || sha="shasum -a 256"; find %s %s \\( %s \\) -prune -o \\( -type f -o -type l -exec test -f {} \\; \\) -print | LC_ALL=C sort | xargs $sha' % (
             " ".join(files),
             " ".join(dirs),
             prune,
