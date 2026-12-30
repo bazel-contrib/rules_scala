@@ -174,9 +174,6 @@ def compile_java(ctx, source_jars, source_files, output, extra_javac_opts, provi
         strict_deps = ctx.fragments.java.strict_java_deps,
     )
 
-def runfiles_root(ctx):
-    return "${TEST_SRCDIR}/%s" % ctx.workspace_name
-
 def specified_java_compile_toolchain(ctx):
     # Aspects such as scrooge_java_aspect are not allowed public label attrs
     # And so will still use an implicit _java_toolchain
@@ -194,23 +191,6 @@ def specified_java_runtime(ctx, default_runtime = None):
         return ctx.attr.runtime_jdk[java_common.JavaRuntimeInfo]
     return default_runtime
 
-def java_bin(ctx):
-    java_runtime = specified_java_runtime(
-        ctx,
-        default_runtime = ctx.attr._java_runtime[java_common.JavaRuntimeInfo],
-    )
-
-    java_path = str(java_runtime.java_executable_runfiles_path)
-
-    if paths.is_absolute(java_path):
-        javabin = java_path
-    else:
-        runfiles_root_var = runfiles_root(ctx)
-        javabin = "%s/%s" % (runfiles_root_var, java_path)
-    return javabin
-
-# Returns the java executable as an absolute path or as a runfiles key
-# (`<repo>/<path>`, as listed in the runfiles manifest).
 def java_bin_rlocationpath(ctx):
     java_runtime = specified_java_runtime(
         ctx,

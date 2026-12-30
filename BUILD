@@ -56,7 +56,6 @@ bzl_library(
         "@bazel_skylib//:bzl_library",
         "@bazel_skylib//lib:dicts",
         "@bazel_skylib//lib:paths",
-        "@bazel_skylib//lib:shell",
         "@bazel_skylib//rules:common_settings",
         # `@rules_jvm_external//:implementation` loads this module and misses it.
         "@bazel_skylib//rules:run_binary",

@@ -21,7 +21,6 @@ load(
     "expand_location",
     "first_non_empty",
     "is_windows",
-    "java_bin",
     "java_bin_rlocationpath",
 )
 
@@ -133,10 +132,11 @@ def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags,
         [ctx.expand_location(f, ctx.attr.data) for f in jvm_flags],
     )
 
-    # runfile_path dies in its subshell when it cannot find the wrapper, so exit with it.
-    javabin = "export REAL_EXTERNAL_JAVA_BIN=${JAVABIN};JAVABIN=${JAVABIN:-$(runfile_path %s)} || exit 1" % (
-        rlocationpath_from_file(ctx, wrapper)
-    )
+    wrapper_rlocationpath = rlocationpath_from_file(ctx, wrapper)
+    javabin = """export REAL_EXTERNAL_JAVA_BIN=${JAVABIN}
+JAVABIN=${JAVABIN:-$(rlocation "%s")} || exit 1
+DEFAULT_JAVABIN=$(rlocation "%s") || exit 1
+export DEFAULT_JAVABIN""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
 
     scala_toolchain = ctx.toolchains["//scala:toolchain_type"]
 
@@ -160,8 +160,9 @@ def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags,
             output = executable,
             substitutions = {
                 "%classpath%": "\"%s\"" % classpath,
+                "%java_wrapper%": wrapper_rlocationpath,
                 "%javabin%": javabin,
-                "%jarbin%": _jar_path_based_on_java_bin(ctx),
+                "%jarbin%": "${DEFAULT_JAVABIN%/*}/jar",
                 "%jvm_flags%": jvm_flags,
                 "%needs_runfiles%": "",
                 "%runfiles_manifest_only%": "",
@@ -188,8 +189,9 @@ def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags,
             substitutions = {
                 "%classpath%": "\"%s\"" % classpath,
                 "%java_start_class%": main_class,
+                "%java_wrapper%": wrapper_rlocationpath,
                 "%javabin%": javabin,
-                "%jarbin%": _jar_path_based_on_java_bin(ctx),
+                "%jarbin%": "${DEFAULT_JAVABIN%/*}/jar",
                 "%jvm_flags%": jvm_flags,
                 "%needs_runfiles%": "",
                 "%runfiles_manifest_only%": "",
@@ -203,8 +205,3 @@ def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags,
             is_executable = True,
         )
         return []
-
-def _jar_path_based_on_java_bin(ctx):
-    java_bin_var = java_bin(ctx)
-    jar_path = java_bin_var.rpartition("/")[0] + "/jar"
-    return jar_path

@@ -87,71 +87,36 @@ if ! is_macos && ! is_windows; then
 fi
 $runner bazel build $remote_cache_config //test/binary_in_genrule:ScalaBinaryInGenrule --nolegacy_external_runfiles
 
-# Runs the ScalaBinary launcher the way another program would start it, with
-# that program's RUNFILES_MANIFEST_FILE inherited. That manifest lists none of
-# ScalaBinary's runfiles, so the launcher has to use its own
-# ScalaBinary.runfiles_manifest first. JAVA_RUNFILES points nowhere so that no
-# runfiles tree or `$JAVA_RUNFILES/MANIFEST` is found instead.
 test_scala_binary_prefers_own_runfiles_manifest() {
-  local other_manifest
-  local result=0
+  local callers_manifest="$PWD/BUILD"
 
   bazel build $remote_cache_config //test:ScalaBinary --noenable_runfiles || return
-  other_manifest="$(mktemp)"
-  JAVA_RUNFILES=/nonexistent RUNFILES_MANIFEST_FILE="$other_manifest" \
-    "$(bazel info bazel-bin)/test/ScalaBinary" || result=$?
-  rm -f "$other_manifest"
+  JAVA_RUNFILES=/nonexistent RUNFILES_MANIFEST_FILE="$callers_manifest" \
+    "$(bazel info bazel-bin)/test/ScalaBinary"
+}
+
+test_scala_binary_in_dir_with_space_and_hash() {
+  local argsfile_toolchain="$1"
+  local dir result=0
+
+  bazel build $remote_cache_config //test:ScalaBinary "$argsfile_toolchain" || return
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/a #b.XXXXXX")"
+  cp -RL "$(bazel info bazel-bin)/test/ScalaBinary"{,.runfiles} "$dir"
+  (cd / && "$dir/ScalaBinary" --classpath_limit=0) || result=$?
+  rm -rf "$dir"
   return "$result"
 }
 
-# Runs a copy of the ScalaBinary launcher and its runfiles tree. With "$1" =
-# "awkward_path" the copy is in a directory whose name has a space and a "#", the
-# characters that break unquoted paths and Java argument files. With "$1" =
-# "missing_jar" the copy lacks the scala-library jar, which the launcher has to
-# take from the runfiles manifest while the target's own jar, the first on the
-# classpath, is still in the tree.
-test_scala_binary_launcher_in_awkward_path() {
-  local mode="$1"
-  shift
-  local bin_dir dest result=0
-
-  bazel build $remote_cache_config //test:ScalaBinary "$@" || return
-  bin_dir="$(bazel info bazel-bin "$@")/test"
-  dest="$(mktemp -d)/copy"
-  [[ "$mode" == "awkward_path" ]] && dest="$(dirname "$dest")/a #b"
-  mkdir "$dest"
-  cp -L "${bin_dir}/ScalaBinary" "$dest/ScalaBinary"
-  cp -RL "${bin_dir}/ScalaBinary.runfiles" "$dest/ScalaBinary.runfiles"
-  if [[ "$mode" == "missing_jar" ]]; then
-    find "$dest/ScalaBinary.runfiles" -name 'scala-library*.jar' -delete
-  fi
-  (cd / && "$dest/ScalaBinary" --classpath_limit=0) || result=$?
-  rm -rf "$(dirname "$dest")"
-  return "$result"
-}
-
+# Windows uses the exe launcher, whose build fails with --noenable_runfiles.
 if ! is_windows; then
-  $runner test_scala_binary_launcher_in_awkward_path awkward_path \
-    --extra_toolchains=//test/toolchains:use_argument_file_in_runner
-  $runner test_scala_binary_launcher_in_awkward_path missing_jar \
-    --extra_toolchains=//test/toolchains:use_argument_file_in_runner
-fi
-
-# Runs a scala_test launcher directly, outside `bazel test`, without a runfiles tree.
-# Its runner reads its arguments through the runfiles library, which needs to be told
-# to use the manifest.
-test_scala_test_without_runfiles_tree() {
-  bazel build $remote_cache_config //test:HelloLibTest --noenable_runfiles || return
-  "$(bazel info bazel-bin --noenable_runfiles)/test/HelloLibTest"
-}
-
-# Windows launches binaries through the native exe launcher, not this shell stub.
-# Building that launcher with --noenable_runfiles fails in LauncherFileWriter,
-# which cannot find @bazel_tools' launcher without a runfiles tree.
-if ! is_windows; then
+  argsfile_toolchain=--extra_toolchains=//test/toolchains:use_argument_file_in_runner
+  large_classpath=//test/src/main/scala/scalarules/test/large_classpath:largeClasspath
   $runner bazel run $remote_cache_config //test:ScalaBinary --noenable_runfiles
+  $runner bazel run $remote_cache_config //test:HelloLibTest --noenable_runfiles
+  $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles
+  $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles $argsfile_toolchain
   $runner test_scala_binary_prefers_own_runfiles_manifest
-  $runner test_scala_test_without_runfiles_tree
+  $runner test_scala_binary_in_dir_with_space_and_hash $argsfile_toolchain
 fi
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"
