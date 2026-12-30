@@ -117,11 +117,29 @@ test_scala_binary_javabin_runs_alone() {
   JAVA_RUNFILES="$runfiles" TEST_SRCDIR="$runfiles" "$("$binary" --print_javabin)" -version
 }
 
-test_scala_binary_in_dir() {
+test_scala_repl_hides_java_path_from_child_processes() {
+  bazel build $remote_cache_config //test:HelloLibRepl || return
+  echo 'sys.env.contains("DEFAULT_JAVABIN")' |
+    "$(bazel info bazel-bin)/test/HelloLibRepl" | grep "Boolean = false"
+}
+
+test_scala_binary_singlejar_with_callers_manifest() {
   local dir result=0
 
-  bazel build $remote_cache_config //test:ScalaBinary "${@:2}" || return
-  dir="$(mktemp -d "${TMPDIR:-/tmp}/$1.XXXXXX")"
+  bazel build $remote_cache_config //test:ScalaBinary{,_deploy.jar} || return
+  dir="$(mktemp -d)"
+  cp -L "$(bazel info bazel-bin)/test/ScalaBinary"{,_deploy.jar} "$dir"
+  JAVABIN="$(bazel info java-home)/bin/java" RUNFILES_MANIFEST_FILE="$PWD/BUILD" \
+    "$dir/ScalaBinary" --singlejar || result=$?
+  rm -rf "$dir"
+  return "$result"
+}
+
+test_scala_binary_in_dir_with_space_and_hash() {
+  local dir result=0
+
+  bazel build $remote_cache_config //test:ScalaBinary "$@" || return
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/a #b.XXXXXX")"
   cp -RL "$(bazel info bazel-bin)/test/ScalaBinary"{,.runfiles} "$dir"
   (cd / && "$dir/ScalaBinary" --classpath_limit=0) || result=$?
   rm -rf "$dir"
@@ -138,8 +156,10 @@ if ! is_windows; then
   $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles $argsfile_toolchain
   $runner test_scala_binary_prefers_own_runfiles_manifest
   $runner test_scala_binary_javabin_runs_alone
-  $runner test_scala_binary_in_dir "a b"
-  $runner test_scala_binary_in_dir "a #b" $argsfile_toolchain
+  $runner test_scala_repl_hides_java_path_from_child_processes
+  $runner test_scala_binary_singlejar_with_callers_manifest
+  $runner test_scala_binary_in_dir_with_space_and_hash
+  $runner test_scala_binary_in_dir_with_space_and_hash $argsfile_toolchain
 fi
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"

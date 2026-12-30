@@ -178,9 +178,11 @@ def _write_executable_non_windows(ctx, executable, rjars, main_class, jvm_flags,
 
     wrapper_rlocationpath = rlocationpath_from_file(ctx, wrapper)
     javabin = """export REAL_EXTERNAL_JAVA_BIN=${JAVABIN}
-JAVABIN=${JAVABIN:-$(rlocation "%s")} || exit 1
-DEFAULT_JAVABIN=$(rlocation "%s") || exit 1
-export DEFAULT_JAVABIN""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
+if [[ -z "$JAVABIN" ]]; then
+  JAVABIN=$(rlocation "%s") || exit 1
+  DEFAULT_JAVABIN=$(rlocation "%s") || exit 1
+  export DEFAULT_JAVABIN
+fi""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
 
     scala_toolchain = ctx.toolchains["//scala:toolchain_type"]
 
@@ -206,7 +208,7 @@ export DEFAULT_JAVABIN""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
                 "%classpath%": "\"%s\"" % classpath,
                 "%java_wrapper%": wrapper_rlocationpath,
                 "%javabin%": javabin,
-                "%jarbin%": "${DEFAULT_JAVABIN%/*}/jar",
+                "%jarbin%": _jar_path_based_on_java_bin(ctx),
                 "%jvm_flags%": jvm_flags,
                 "%needs_runfiles%": "",
                 "%runfiles_manifest_only%": "",
@@ -235,7 +237,7 @@ export DEFAULT_JAVABIN""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
                 "%java_start_class%": main_class,
                 "%java_wrapper%": wrapper_rlocationpath,
                 "%javabin%": javabin,
-                "%jarbin%": "${DEFAULT_JAVABIN%/*}/jar",
+                "%jarbin%": _jar_path_based_on_java_bin(ctx),
                 "%jvm_flags%": jvm_flags,
                 "%needs_runfiles%": "",
                 "%runfiles_manifest_only%": "",
@@ -249,3 +251,8 @@ export DEFAULT_JAVABIN""" % (wrapper_rlocationpath, java_bin_rlocationpath(ctx))
             is_executable = True,
         )
         return []
+
+def _jar_path_based_on_java_bin(ctx):
+    java_bin_path = java_bin_rlocationpath(ctx)
+    jar_path = java_bin_path.rpartition("/")[0] + "/jar"
+    return jar_path

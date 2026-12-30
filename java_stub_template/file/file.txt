@@ -180,15 +180,20 @@ fi
 
 export JAVA_RUNFILES
 export RUNFILES_MANIFEST_ONLY=%runfiles_manifest_only%
-manifest="$JAVA_RUNFILES/MANIFEST"
-# With --noenable_runfiles, `bazel run` still creates empty directories, so look for a file.
-if [[ ! -e "$JAVA_RUNFILES/%java_wrapper%" ]]; then
+runfiles_manifest="$JAVA_RUNFILES/MANIFEST"
+# A deploy jar with a given java needs no runfiles. Otherwise look for a file in
+# the tree: with --noenable_runfiles, `bazel run` still creates empty directories.
+if [[ ( "$SINGLEJAR" != 1 || -z "$JAVABIN" ) && ! -e "$JAVA_RUNFILES/%java_wrapper%" ]]; then
   # Inherited variables may belong to another binary, so our own manifest comes first.
-  for manifest in "$self.runfiles_manifest" "$JAVA_RUNFILES/MANIFEST" "$RUNFILES_MANIFEST_FILE"; do
-    [[ -f "$manifest" ]] && RUNFILES_MANIFEST_ONLY=1 && break
+  for manifest in "$self.runfiles_manifest" "$runfiles_manifest" "$RUNFILES_MANIFEST_FILE"; do
+    if [[ -f "$manifest" ]]; then
+      runfiles_manifest="$manifest"
+      RUNFILES_MANIFEST_ONLY=1
+      break
+    fi
   done
 fi
-export RUNFILES_MANIFEST_FILE="$manifest"
+export RUNFILES_MANIFEST_FILE="$runfiles_manifest"
 
 # Prints the manifest's path for each runfile named on stdin.
 function manifest_paths() {
@@ -307,14 +312,13 @@ function create_and_run_classpath_jar() {
   else
     CLASSPATH_SEPARATOR=":"
     URI_PREFIX="file:$(pwd)/"  # e.g. "file:/usr/local/foo.jar"
-    [[ "$CLASSPATH" == /* ]] && URI_PREFIX="file:"
   fi
   
-  URI_PREFIX=${URI_PREFIX//\//\\/}
+  URI_PREFIX=$(sed "s/ /%20/g; s/#/%23/g; s/\//\\\\\//g" <<< "$URI_PREFIX")
   MANIFEST_CLASSPATH="${CLASSPATH_SEPARATOR}${CLASSPATH}"
 
-  MANIFEST_CLASSPATH=$(sed "s/ /%20/g" <<< "${MANIFEST_CLASSPATH}")
-  MANIFEST_CLASSPATH=$(sed "s/$CLASSPATH_SEPARATOR/ $URI_PREFIX/g" <<< "${MANIFEST_CLASSPATH}")
+  MANIFEST_CLASSPATH=$(sed "s/ /%20/g; s/#/%23/g" <<< "${MANIFEST_CLASSPATH}")
+  MANIFEST_CLASSPATH=$(sed "s/$CLASSPATH_SEPARATOR\// file:\//g; s/$CLASSPATH_SEPARATOR\([^/]\)/ $URI_PREFIX\1/g" <<< "${MANIFEST_CLASSPATH}")
 
   # Create manifest file
   MANIFEST_FILE="$(mktemp -t XXXXXXXX.jar_manifest)"
@@ -336,7 +340,7 @@ function create_and_run_classpath_jar() {
     MANIFEST_JAR_FILE="$(cygpath --windows "$MANIFEST_JAR_FILE")"
     MANIFEST_FILE="$(cygpath --windows "$MANIFEST_FILE")"
   fi
-  JARBIN="${JARBIN:-$(rlocation "$1")}"
+  JARBIN="$(rlocation "$JARBIN")" || exit 1
   "$JARBIN" cvfm "$MANIFEST_JAR_FILE" "$MANIFEST_FILE" >/dev/null || \
     die "ERROR: $self failed because $JARBIN failed"
 
@@ -350,8 +354,8 @@ function create_and_run_classpath_jar() {
 
 function run_test_with_argument_file() {
   ARGS_FILE="$(mktemp -t XXXXXXXX.args)"
-  # Unquoted, a # starts a comment in Java argument files.
-  echo "-cp \"$CLASSPATH\"" >> "$ARGS_FILE"
+  # Unquoted, a # starts a comment in Java argument files. Quoted, \ is an escape.
+  echo "-cp \"${CLASSPATH//\\/\\\\}\"" >> "$ARGS_FILE"
   "${JAVABIN_CMD[@]}" "@$ARGS_FILE" "${ARGS[@]}"
   exit_code=$?
   rm -f "$ARGS_FILE"
