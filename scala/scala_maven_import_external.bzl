@@ -154,6 +154,15 @@ def _jvm_import_external_impl(repository_ctx):
         "",
     ]))
 
+    return _repo_metadata(repository_ctx, sha, srcurls, srcsha)
+
+def _repo_metadata(repository_ctx, sha, srcurls, srcsha):
+    """Marks the repository reproducible when every downloaded file has a checksum."""
+    if not hasattr(repository_ctx, "repo_metadata"):
+        return None
+    pinned = bool(sha) and (not srcurls or bool(srcsha))
+    return repository_ctx.repo_metadata(reproducible = pinned)
+
 def _should_fetch_sources_in_current_env(repository_ctx):
     env_bazel_jvm_fetch_sources = repository_ctx.os.environ.get(_FETCH_SOURCES_ENV_VAR_NAME, "true")
     return env_bazel_jvm_fetch_sources.lower() == "true"

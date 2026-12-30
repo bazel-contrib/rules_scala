@@ -12,6 +12,7 @@ exports_files(["semanticdb_provider.bzl"])
 # //test/cross_build_test and //test/toolchains/scala_disabled. When a test
 # lists them in `data`, a change to them runs the test again.
 exports_files([
+    "scala_maven_import_external.bzl",
     "toolchains.bzl",
     "toolchains_repo.bzl",
 ])
