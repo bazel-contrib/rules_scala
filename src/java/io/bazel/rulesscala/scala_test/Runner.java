@@ -7,8 +7,11 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import org.scalatest.ScalaTestVersions;
 
 /**
  * This exists only as a proxy for scala tests's runner to: - provide access to env variables -
@@ -31,7 +34,14 @@ public class Runner {
   private static final String RULES_SCALA_ARGS_FILE = "RULES_SCALA_ARGS_FILE";
 
   public static void main(String[] args) throws IOException {
-    String[] runnerArgs = extendArgs(args, System.getenv());
+    List<String> runnerArgs =
+        new ArrayList<>(Arrays.asList(extendArgs(args, System.getenv())));
+    // `Runner.run` rejects these flags of `Runner.main`.
+    if (runnerArgs.removeAll(Arrays.asList("-v", "--version"))) {
+      System.out.println(
+          "ScalaTest " + ScalaTestVersions.ScalaTestVersion()
+              + " (Built for Scala " + ScalaTestVersions.BuiltForScalaVersion() + ")");
+    }
 
     // Bazel 8 and newer fail a test that leaves this file behind.
     String prematureExitFile = System.getenv(TEST_PREMATURE_EXIT_FILE);
@@ -40,7 +50,7 @@ public class Runner {
     }
 
     // `Runner.main` would exit the JVM itself.
-    boolean passed = org.scalatest.tools.Runner.run(runnerArgs);
+    boolean passed = org.scalatest.tools.Runner.run(runnerArgs.toArray(new String[0]));
 
     if (prematureExitFile != null) {
       Files.deleteIfExists(Paths.get(prematureExitFile));

@@ -24,3 +24,11 @@ if [[ -e "${TEST_PREMATURE_EXIT_FILE}" ]]; then
   echo "Expected ${passes} to delete the premature exit file." >&2
   exit 1
 fi
+
+for flag in -v --version; do
+  if ! output="$("${passes}" "${flag}")" ||
+    [[ "${output}" != "ScalaTest "*"(Built for Scala "*"All tests passed."* ]]; then
+    echo "Expected ${passes} ${flag} to print the ScalaTest version and pass, got: ${output}" >&2
+    exit 1
+  fi
+done
