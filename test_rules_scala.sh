@@ -135,6 +135,12 @@ test_scala_binary_singlejar_with_callers_manifest() {
   return "$result"
 }
 
+test_scala_binary_with_empty_classpath_entry() {
+  bazel build $remote_cache_config //test:ScalaBinary || return
+  (cd "$(bazel info bazel-bin)/test" &&
+    ./ScalaBinary --classpath_limit=0 --main_advice_classpath=/missing.jar:)
+}
+
 test_scala_binary_in_dir_with_space_and_hash() {
   local dir result=0
 
@@ -158,6 +164,7 @@ if ! is_windows; then
   $runner test_scala_binary_javabin_runs_alone
   $runner test_scala_repl_hides_java_path_from_child_processes
   $runner test_scala_binary_singlejar_with_callers_manifest
+  $runner test_scala_binary_with_empty_classpath_entry
   $runner test_scala_binary_in_dir_with_space_and_hash
   $runner test_scala_binary_in_dir_with_space_and_hash $argsfile_toolchain
 fi
