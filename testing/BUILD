@@ -19,6 +19,4 @@ load("//scala/private:bzl_library.bzl", "bzl_libraries")
     ]
 ]
 
-exports_files(["testing.bzl"])
-
 bzl_libraries()

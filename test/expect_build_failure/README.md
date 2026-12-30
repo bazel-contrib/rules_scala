@@ -56,9 +56,9 @@ Nothing in a caller has to know about caching. Three things are worth knowing:
 
 - If the fixture lives in another package, it still gets a real fingerprint
   through `fixture_actions` when `target` is one concrete label. Only a
-  cross-package *pattern* (a wildcard like `//pkg/...`) gets tagged `external`,
-  because there's no single label a macro could fingerprint or a caller could
-  declare as `data`.
+  cross-package *pattern* (a wildcard like `//pkg/...`) uses the hash of
+  the whole checkout (`:checkout`), because there's no single label a macro
+  could fingerprint or a caller could declare as `data`.
 - A nested build runs with a scrubbed `HOME`, so your `~/.bazelrc` is ignored.
   If you need it (a download proxy, say), pass `--nocache_test_results` and
   `--test_env=RULES_SCALA_NESTED_BAZEL_USE_REAL_HOME=1` to `bazel test`. The
@@ -67,8 +67,8 @@ Nothing in a caller has to know about caching. Three things are worth knowing:
   a fingerprint cannot notice a change in the rules and the test it keys would
   stay green through a regression. Either point `fingerprint_target` at a label
   the nested build really compiles, or say why you cannot with
-  `no_fingerprint_reason`, which tags the test `external` so it re-runs every
-  time rather than being served a pass it cannot vouch for. A few tests do
+  `no_fingerprint_reason`, which makes the test re-run after any change to the
+  files that a nested build can read (`:checkout`). A few tests do
   that today, for one of four reasons: `scala_proto` generates through an
   aspect of its own, whose actions this aspect cannot read; the `semanticdb`
   fixtures only build toolchain deps, so they compile nothing at all; a

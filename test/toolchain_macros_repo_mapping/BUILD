@@ -8,15 +8,11 @@ sh_test(
     name = "consumer_repo_mapping_test",
     size = "large",
     srcs = ["consumer_repo_mapping_test.sh"],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-        # The macro under test; editing it must re-run this test.
-        "//testing:testing.bzl",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )

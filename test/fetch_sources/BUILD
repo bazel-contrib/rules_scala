@@ -9,15 +9,13 @@ sh_test(
     size = "large",
     srcs = ["fetch_sources_test.sh"],
     args = ["--expect-exists=true"],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:fetch_sources_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -30,15 +28,13 @@ sh_test(
         "--env-value=TruE",  # the value is case insensitive
         "--expect-exists=true",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:fetch_sources_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -51,15 +47,13 @@ sh_test(
         "--env-value=false",
         "--expect-exists=false",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:fetch_sources_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -72,15 +66,13 @@ sh_test(
         "--env-value=1",  # anything other than "true" (case insensitive) is treated as false
         "--expect-exists=false",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:fetch_sources_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )

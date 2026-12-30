@@ -29,11 +29,11 @@ the outer Bazel handed this test. So the files that decide whether the test
 passes are not inputs of the test, and Bazel would serve a stale pass. These
 tests therefore name those files by hand:
 
-- the fixture's own package (globbed below); a fixture in another package is
-  tagged `external` only if `target` is a pattern, because a macro cannot
-  verify that caller `data` covers every source of a pattern -- a concrete
-  cross-package label gets fingerprinted below instead, and needs
-  `target`'s visibility to reach the caller's package;
+- the fixture's own package (globbed below); a fixture in another package
+  uses the hash of the whole checkout (`:checkout`) if `target` is a pattern,
+  because a macro cannot verify that caller `data` covers every source of a
+  pattern -- a concrete cross-package label gets fingerprinted below instead,
+  and needs `target`'s visibility to reach the caller's package;
 - the toolchains a `--extra_toolchains` flag registers, by analysing the
   fixture under them (see collect_actions.bzl);
 - the repo `.bazelrc`, which CI steps append to, so two steps that differ only
@@ -69,6 +69,8 @@ _HELPER = "//test/expect_build_failure:expect_build_failure.sh"
 
 # Sourced at runtime by _HELPER, so it must be present in the test's runfiles.
 _NESTED_BAZEL_LIB = "//test/expect_build_failure:nested_bazel.sh"
+
+_CHECKOUT = "//test/expect_build_failure:checkout"
 
 # The nested `bazel` runs the compiler this repo builds, so a change in its Java
 # sources changes what the test exercises. The command line only carries the
@@ -165,7 +167,7 @@ def _nested_bazel_test(
     # changes the test's cache key and forces a re-run. This covers the common
     # case of a fixture whose sources live alongside its BUILD file; a `target`
     # in another package either gets a real fingerprint via `fixture_actions`
-    # below or, if it's a pattern, is tagged `external`.
+    # below or, if it's a pattern, takes `_CHECKOUT`.
     code_under_test = native.glob(["**/*"], allow_empty = True)
 
     # Both entries must be in the test's runfiles (a file reaches runfiles only if
@@ -199,9 +201,8 @@ def _nested_bazel_test(
 
     # Some nested builds run no action this aspect can read: `scala_proto`
     # generates through an aspect of its own, and a fixture that only builds
-    # toolchain deps compiles nothing at all. Such a test states why and is
-    # tagged `external`, which keeps it out of the cache entirely -- a test
-    # without a fingerprint must not be served a stale pass.
+    # toolchain deps compiles nothing at all. Such a test states why and takes
+    # the hash of the whole checkout instead.
     current_package = "//%s:" % native.package_name()
     cross_package_fixture = not absolute_target.startswith(current_package)
 
@@ -216,10 +217,8 @@ def _nested_bazel_test(
     if no_fingerprint_reason or (cross_package_fixture and fingerprint_target_is_pattern):
         # `code_under_test` above cannot cross a Bazel package boundary, and a
         # macro cannot prove that caller `data` covers every source of a
-        # pattern -- there's no single label to declare. Keep such results out
-        # of the cache rather than serve a stale pass after an undeclared
-        # source edit.
-        tags = tags + ["external"]
+        # pattern -- there's no single label to declare.
+        data.append(_CHECKOUT)
     else:
         if fingerprint_target_is_pattern:
             fail("target %s is a pattern; pass fingerprint_target with one concrete label it builds, so a rules change still invalidates %s" % (target, name))
@@ -323,12 +322,9 @@ def expect_build_failure_test(
             nested `bazel build` fetches external repos and must run outside the
             sandbox.
         fingerprint_target: label whose actions key this test, when `target` is a
-            pattern rather than one label. Defaults to `target`. Ignored when
-            `target` is in another package: such a fixture is always tagged
-            `external` instead (see the module docstring).
-        no_fingerprint_reason: why no action fingerprint can key this test. Setting
-            it tags the test `external`, so it re-runs every time instead of being
-            served a result that cannot notice a change in the rules.
+            pattern rather than one label. Defaults to `target`.
+        no_fingerprint_reason: why no action fingerprint can key this test. The test
+            then runs again after any change to the files a nested build can read.
         **kwargs: forwarded to the underlying `sh_test` (e.g. extra `data`).
     """
     _nested_bazel_test(
@@ -389,12 +385,9 @@ def expect_build_success_test(
         size: test size; defaults to `"large"`.
         tags: test tags; defaults to `["no-sandbox", "requires-network"]`.
         fingerprint_target: label whose actions key this test, when `target` is a
-            pattern rather than one label. Defaults to `target`. Ignored when
-            `target` is in another package: such a fixture is always tagged
-            `external` instead (see the module docstring).
-        no_fingerprint_reason: why no action fingerprint can key this test. Setting
-            it tags the test `external`, so it re-runs every time instead of being
-            served a result that cannot notice a change in the rules.
+            pattern rather than one label. Defaults to `target`.
+        no_fingerprint_reason: why no action fingerprint can key this test. The test
+            then runs again after any change to the files a nested build can read.
         **kwargs: forwarded to the underlying `sh_test` (e.g. extra `data`).
     """
     _nested_bazel_test(
@@ -450,12 +443,9 @@ def expect_test_failure_test(
         size: test size; defaults to `"large"`.
         tags: test tags; defaults to `["no-sandbox", "requires-network"]`.
         fingerprint_target: label whose actions key this test, when `target` is a
-            pattern rather than one label. Defaults to `target`. Ignored when
-            `target` is in another package: such a fixture is always tagged
-            `external` instead (see the module docstring).
-        no_fingerprint_reason: why no action fingerprint can key this test. Setting
-            it tags the test `external`, so it re-runs every time instead of being
-            served a result that cannot notice a change in the rules.
+            pattern rather than one label. Defaults to `target`.
+        no_fingerprint_reason: why no action fingerprint can key this test. The test
+            then runs again after any change to the files a nested build can read.
         **kwargs: forwarded to the underlying `sh_test` (e.g. extra `data`).
     """
     _nested_bazel_test(
@@ -524,12 +514,9 @@ def expect_test_success_test(
         size: test size; defaults to `"large"`.
         tags: test tags; defaults to `["no-sandbox", "requires-network"]`.
         fingerprint_target: label whose actions key this test, when `target` is a
-            pattern rather than one label. Defaults to `target`. Ignored when
-            `target` is in another package: such a fixture is always tagged
-            `external` instead (see the module docstring).
-        no_fingerprint_reason: why no action fingerprint can key this test. Setting
-            it tags the test `external`, so it re-runs every time instead of being
-            served a result that cannot notice a change in the rules.
+            pattern rather than one label. Defaults to `target`.
+        no_fingerprint_reason: why no action fingerprint can key this test. The test
+            then runs again after any change to the files a nested build can read.
         **kwargs: forwarded to the underlying `sh_test` (e.g. extra `data`).
     """
     _nested_bazel_test(

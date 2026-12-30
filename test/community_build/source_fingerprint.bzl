@@ -1,6 +1,10 @@
-"""A repository whose one file lists every file rules_scala exposes to a
-downstream consumer's `local_path_override` (see downstream_repository.bzl),
-with its content hash.
+"""A repository with two files that list source files with their content hash.
+
+- `fingerprint.txt`: every file rules_scala exposes to a downstream consumer's
+  `local_path_override` (see downstream_repository.bzl).
+- `checkout.txt`: the same files, and the internal files that a nested `bazel`
+  in this checkout can read. The `//test/expect_build_failure:checkout` target
+  makes it an input of a test.
 
 `repository_ctx.watch_tree`'s `exclude` param (which would let this watch the
 whole checkout root minus a short internal-only list) needs Bazel 8+; this
@@ -13,11 +17,12 @@ loads `//junit:junit.bzl`, `//specs2:specs2.bzl`, `//jmh/toolchain:toolchain.bzl
 `//scalatest:scalatest.bzl` -- toolchain plumbing, not consumer-doc-page
 material, but just as load-bearing) -- not just `scala/`, `src/`,
 `third_party/`. `_INTERNAL_ENTRIES` are the rest of the top level: test/CI/dev
-fixtures no consumer's build reaches. `exposed_top_level_dirs_test` fails
-loudly, naming it, if a new top-level directory is in neither list -- so a
+fixtures no consumer's build reaches. `_NESTED_BUILD_*` are the internal
+ones that a nested build reads. `exposed_top_level_dirs_test` fails
+loudly, naming it, if a new top-level directory is in no list -- so a
 missed one shows up as a failing test, not a silently stale cache.
 
-`downstream_test` declares this file as `data`, so an edit anywhere in scope
+`downstream_test` declares `fingerprint.txt` as `data`, so an edit anywhere in scope
 changes it, and `joern_test`/`dicer_test` re-run; nothing in scope changes it,
 and an unrelated rerun is served `(cached) PASSED`.
 
@@ -45,6 +50,8 @@ _PUBLIC_DIRS = [
     "jmh",
     "scalatest",
     "java_stub_template",
+    # The compiler source toolchains apply these patches.
+    "dt_patches",
 ]
 
 # Root-level files a downstream consumer's `local_path_override` also
@@ -57,8 +64,27 @@ _PUBLIC_ROOT_FILES = [
     "scala_config.bzl",
 ]
 
-# Test/CI/dev fixtures and repo metadata, none of it reachable from a
-# consumer's build: directories, then loose root files. `.git` and `tmp`
+# Not reachable from a consumer's build, but read by nested builds in this
+# checkout.
+_NESTED_BUILD_DIRS = [
+    "deps",
+    "test",
+    "test_cross_build",
+    "test_expect_failure",
+    "tools",
+]
+
+_NESTED_BUILD_ROOT_FILES = [
+    ".bazelignore",
+    ".bazelrc",
+    ".bazelversion",
+    ".scalafmt.conf",
+    "WORKSPACE",
+    "rules_scala_test_maven.json",
+]
+
+# Test/CI/dev fixtures and repo metadata that no consumer's build and no nested
+# build in this checkout reads: directories, then loose root files. `.git` and `tmp`
 # aren't source. Bazel's own convenience symlinks (`bazel-bin`, `bazel-out`,
 # `bazel-testlogs`, `bazel-<checkout-dir-name>` -- the last one varies by
 # checkout, e.g. differs in CI) are not listed here at all;
@@ -66,9 +92,6 @@ _PUBLIC_ROOT_FILES = [
 # instead of by name.
 _INTERNAL_ENTRIES = [
     ".bazelci",
-    ".bazelignore",
-    ".bazelrc",
-    ".bazelversion",
     ".bcr",
     ".claude",
     ".gemini",
@@ -76,7 +99,6 @@ _INTERNAL_ENTRIES = [
     ".github",
     ".gitignore",
     ".markdownlint.json",
-    ".scalafmt.conf",
     "AUTHORS",
     "CODEOWNERS",
     "CONTRIBUTING.md",
@@ -84,23 +106,16 @@ _INTERNAL_ENTRIES = [
     "Governance.md",
     "LICENSE.txt",
     "README.md",
-    "WORKSPACE",
     "dangerous_test_thirdparty_version.sh",
-    "deps",
     "docs",
-    "dt_patches",
     "examples",
     "lint.sh",
     "manual_test",
-    "rules_scala_test_maven.json",
     "scripts",
-    "test",
     "test_all.sh",
     "test_cleanup.sh",
-    "test_cross_build",
     "test_dependency_versions.sh",
     "test_examples.sh",
-    "test_expect_failure",
     "test_intellij_aspect.sh",
     "test_lint.sh",
     "test_reproducibility.sh",
@@ -110,7 +125,6 @@ _INTERNAL_ENTRIES = [
     "test_version",
     "test_version.sh",
     "tmp",
-    "tools",
     # Written into the checkout root by the CI runner itself, right before
     # invoking bazel -- see e.g. https://github.com/bazelbuild/continuous-integration.
     "bazelci.py",
@@ -123,38 +137,57 @@ _INTERNAL_ENTRIES = [
 # in an IDE doesn't invalidate the fingerprint.
 _LOCAL_ONLY_FILES = [".DS_Store", ".idea", ".vscode"]
 
-def _impl(repository_ctx):
-    root = repository_ctx.path(Label("//:MODULE.bazel")).dirname
-    for name in _PUBLIC_DIRS:
+# Nested builds rewrite these files, so hashing them would make the second
+# `bazel test` on a checkout miss the cache. The versions come from MODULE.bazel.
+_REWRITTEN_LOCK_FILES = [
+    "test/compiler_sources_integrity/MODULE.bazel.lock",
+    "test/proto_cross_repo_boundary/repo/MODULE.bazel.lock",
+    "third_party/test/new_local_repo/MODULE.bazel.lock",
+]
+
+def _hash_files(repository_ctx, root, files, dirs):
+    for name in dirs:
         repository_ctx.watch_tree(root.get_child(name))
-    for name in _PUBLIC_ROOT_FILES:
+    for name in files:
         repository_ctx.watch(root.get_child(name))
 
-    prune = " -o ".join(['-name "%s"' % name for name in _LOCAL_ONLY_FILES])
+    prune = " -o ".join(
+        ['-name "%s"' % name for name in _LOCAL_ONLY_FILES] +
+        ['-path "%s"' % path for path in _REWRITTEN_LOCK_FILES],
+    )
     result = repository_ctx.execute(
         # All paths (files and directories alike) must precede the
         # expression -- some `find` implementations (e.g. BSD find on macOS)
         # reject a path argument once the expression has started.
-        ["sh", "-c", 'find %s %s \\( %s \\) -prune -o -type f -print | sort | xargs sha256sum' % (
-            " ".join(_PUBLIC_ROOT_FILES),
-            " ".join(_PUBLIC_DIRS),
+        #
+        # `/usr/bin` goes first because Windows has its own `find` and `sort`.
+        ["sh", "-c", 'PATH="/usr/bin:$PATH"; find %s %s \\( %s \\) -prune -o -type f -print | LC_ALL=C sort | xargs sha256sum' % (
+            " ".join(files),
+            " ".join(dirs),
             prune,
         )],
         working_directory = str(root),
     )
     if result.return_code != 0:
-        fail("Hashing rules_scala's exposed sources failed: %s" % result.stderr)
+        fail("Hashing rules_scala's sources failed: %s" % result.stderr)
+    return result.stdout
 
-    repository_ctx.file("fingerprint.txt", content = result.stdout)
-    repository_ctx.file("BUILD", content = 'exports_files(["fingerprint.txt"])\n')
+def _impl(repository_ctx):
+    root = repository_ctx.path(Label("//:MODULE.bazel")).dirname
+    public = _hash_files(repository_ctx, root, _PUBLIC_ROOT_FILES, _PUBLIC_DIRS)
+    nested = _hash_files(repository_ctx, root, _NESTED_BUILD_ROOT_FILES, _NESTED_BUILD_DIRS)
+
+    repository_ctx.file("fingerprint.txt", content = public)
+    repository_ctx.file("checkout.txt", content = public + nested)
+    repository_ctx.file("BUILD", content = 'exports_files(["checkout.txt", "fingerprint.txt"])\n')
 
 source_fingerprint = repository_rule(
     implementation = _impl,
-    doc = "Hashes every file rules_scala exposes to a downstream consumer into one file.",
+    doc = "Hashes the source files that downstream consumers and nested builds read.",
 )
 
 def exposed_top_level_dirs_test(name, **kwargs):
-    """Fails unless every top-level entry is in _PUBLIC_DIRS/_PUBLIC_ROOT_FILES, _INTERNAL_ENTRIES, or _LOCAL_ONLY_FILES.
+    """Fails unless every top-level entry is in one of the lists in this file.
 
     Needs the real checkout, not just this test's runfiles, so it can `ls`
     the repo root -- same reason test/expect_build_failure's nested tests are
@@ -163,7 +196,11 @@ def exposed_top_level_dirs_test(name, **kwargs):
     sh_test(
         name = name,
         srcs = ["exposed_top_level_dirs_test.sh"],
-        args = _PUBLIC_DIRS + _PUBLIC_ROOT_FILES + ["--"] + _INTERNAL_ENTRIES + _LOCAL_ONLY_FILES,
+        args = (
+            _PUBLIC_DIRS + _PUBLIC_ROOT_FILES + ["--"] +
+            _NESTED_BUILD_DIRS + _NESTED_BUILD_ROOT_FILES +
+            _INTERNAL_ENTRIES + _LOCAL_ONLY_FILES
+        ),
         data = [
             # _nested_bazel_find_workspace resolves the real source root from
             # this symlink under `bazel test` (no BUILD_WORKSPACE_DIRECTORY).

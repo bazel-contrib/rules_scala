@@ -11,15 +11,13 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
             "//test:%s" % target,
             "test/%s.jar" % jar,
         ],
-        data = [
-            "//:MODULE.bazel",
-            "//test/expect_build_failure:nested_bazel.sh",
-        ],
+        data = ["//test/expect_build_failure:checkout"],
         tags = [
             "resources:nested_base0_lock:1",
             "resources:nested_bazel:1",
-            "local",
             "no-release",
+            "no-remote-exec",
+            "no-sandbox",
             "requires-network",
         ],
     )

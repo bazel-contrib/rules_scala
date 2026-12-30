@@ -124,19 +124,13 @@ _FIXTURES = [
         size = "large",
         srcs = ["diagnostic_proto_files_test.sh"],
         args = [toolchain] + _FIXTURES,
-        data = [
-            "//:MODULE.bazel",
-            "//test/expect_build_failure:nested_bazel.sh",
-            # Not redundant with the glob below: this tracks the verifier's
-            # own build graph, including its transitive proto dep, which a
-            # source-file glob of this package wouldn't see.
-            ":diagnostics_reporter_test",
-        ] + glob(["**/*"], allow_empty = True),
+        data = ["//test/expect_build_failure:checkout"],
         tags = [
             "resources:nested_base2_lock:1",
             "resources:nested_bazel:1",
-            "local",
             "no-release",
+            "no-remote-exec",
+            "no-sandbox",
             "requires-network",
         ],
     )

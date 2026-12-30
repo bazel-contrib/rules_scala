@@ -208,3 +208,7 @@ maven_install(
 load("@rules_scala_test_maven//:defs.bzl", "pinned_maven_install")
 
 pinned_maven_install()
+
+load("//test/community_build:source_fingerprint.bzl", "source_fingerprint")
+
+source_fingerprint(name = "rules_scala_source_fingerprint")

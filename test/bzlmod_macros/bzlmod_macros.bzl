@@ -28,25 +28,14 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 _MODULE_BAZEL_REGEX = "[^ ]+MODULE[.]bazel"
 
-_NESTED_BAZEL_DATA = [
-    "//:.bazelrc",
-    "//:.bazelversion",
-    "//:MODULE.bazel",
-    "//:MODULE.bazel.lock",
-    "//:deps/latest/MODULE.bazel",
-    "//scala/private:macros/bzlmod.bzl",
-    "//test/expect_build_failure:nested_bazel.sh",
-    ":BUILD.bzlmod_test",
-    ":MODULE.bzlmod_test",
-    ":MODULE.bzlmod_test_root_module",
-    ":bzlmod_test_ext.bzl",
-]
+_NESTED_BAZEL_DATA = ["//test/expect_build_failure:checkout"]
 
 _NESTED_BAZEL_TAGS = [
     "resources:bzlmod_macros_lock:1",
     "resources:nested_bazel:1",
-    "local",
     "no-release",
+    "no-remote-exec",
+    "no-sandbox",
     "requires-network",
 ]
 

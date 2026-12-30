@@ -7,15 +7,11 @@ sh_test(
     name = "scala_disabled_test",
     size = "large",
     srcs = ["scala_disabled_test.sh"],
-    data = [
-        "//:MODULE.bazel",
-        "//scala:toolchains.bzl",
-        "//scala:toolchains_repo.bzl",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_bazel:1",
     ],

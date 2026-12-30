@@ -22,16 +22,14 @@ sh_test(
         "test/disappearing_class/ClassProviderWithoutClass.scala",
     ],
     data = [
-        "ClassProvider.scala",
         "ClassProviderWithoutClass.scala",
-        "UsesClass.scala",
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
+        "//test/expect_build_failure:checkout",
     ],
     tags = [
         "exclusive",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )

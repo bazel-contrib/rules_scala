@@ -8,14 +8,8 @@ load("//scala/private:bzl_library.bzl", "bzl_libraries")
 # listing it in those tests' `data` re-keys the tests when its fields change.
 exports_files(["semanticdb_provider.bzl"])
 
-# For tests that run a nested module through these files, such as
-# //test/cross_build_test and //test/toolchains/scala_disabled. When a test
-# lists them in `data`, a change to them runs the test again.
-exports_files([
-    "scala_maven_import_external.bzl",
-    "toolchains.bzl",
-    "toolchains_repo.bzl",
-])
+# For //test/jvm_import_external_cache.
+exports_files(["scala_maven_import_external.bzl"])
 
 toolchain_type(
     name = "toolchain_type",

@@ -36,14 +36,11 @@ sh_test(
         "--replace-word=altered",
         "--not-expected=test/src/main/scala/scalarules/test/ijar:user",
     ],
-    data = [
-        "B.scala",
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "exclusive",
-        "local",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -59,14 +56,11 @@ sh_test(
         "--replace-word=altered",
         "--not-expected=test/src/main/scala/scalarules/test/ijar:user",
     ],
-    data = [
-        "C.java",
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "exclusive",
-        "local",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -82,14 +76,11 @@ sh_test(
         "--replace-word=altered_sibling",
         "--not-expected=test/src/main/scala/scalarules/test/ijar/dependency_java",
     ],
-    data = [
-        "B.scala",
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "exclusive",
-        "local",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
