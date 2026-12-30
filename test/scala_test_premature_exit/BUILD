@@ -1,7 +1,7 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//scala:scala.bzl", "scala_test")
 
-# Tagged "manual" because Bazel 8 and newer fail it.
+# Manual because Bazel 8 and newer fail it.
 scala_test(
     name = "exits_with_zero",
     srcs = ["ExitsWithZeroTest.scala"],
@@ -14,8 +14,7 @@ scala_test(
     srcs = ["PassesTest.scala"],
 )
 
-# Runs the two tests itself instead of in a nested `bazel test`: Bazel 7 sets
-# `TEST_PREMATURE_EXIT_FILE` but does not look at the file.
+# Not a nested `bazel test`, because Bazel 7 ignores the premature exit file.
 sh_test(
     name = "premature_exit_test",
     size = "small",

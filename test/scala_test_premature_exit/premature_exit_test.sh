@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-#
-# Asserts that a scala_test leaves the file named in `TEST_PREMATURE_EXIT_FILE`
-# behind if a suite exits the JVM, and deletes it if all suites have ended.
-#
-# Usage:
-#   premature_exit_test.sh <test that exits with 0> <test that passes>
 
 set -euo pipefail
 

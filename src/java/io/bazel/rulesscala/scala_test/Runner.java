@@ -22,10 +22,6 @@ public class Runner {
    */
   private static final String TESTBRIDGE_TEST_ONLY = "TESTBRIDGE_TEST_ONLY";
 
-  /**
-   * This is the name of the env var set by bazel with the path of a file that exists while the test
-   * runs
-   */
   private static final String TEST_PREMATURE_EXIT_FILE = "TEST_PREMATURE_EXIT_FILE";
 
   /**
@@ -37,14 +33,13 @@ public class Runner {
   public static void main(String[] args) throws IOException {
     String[] runnerArgs = extendArgs(args, System.getenv());
 
-    // Bazel 8 and newer fail a test that leaves this file behind. Without it, a suite that calls
-    // `System.exit(0)` passes the target and hides the failures before it.
+    // Bazel 8 and newer fail a test that leaves this file behind.
     String prematureExitFile = System.getenv(TEST_PREMATURE_EXIT_FILE);
     if (prematureExitFile != null) {
       Files.write(Paths.get(prematureExitFile), new byte[0]);
     }
 
-    // Not `Runner.main`, which exits the JVM itself.
+    // `Runner.main` would exit the JVM itself.
     boolean passed = org.scalatest.tools.Runner.run(runnerArgs);
 
     if (prematureExitFile != null) {
