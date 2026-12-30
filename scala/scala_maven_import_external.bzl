@@ -157,11 +157,7 @@ def _jvm_import_external_impl(repository_ctx):
     return _repo_metadata(repository_ctx, sha, srcurls, srcsha)
 
 def _repo_metadata(repository_ctx, sha, srcurls, srcsha):
-    """Marks the repository reproducible when every downloaded file has a checksum.
-
-    Bazel can then reuse it across output bases through the repo contents cache.
-    Bazel versions without `repo_metadata` get no metadata.
-    """
+    """Marks the repository reproducible when every downloaded file has a checksum."""
     if not hasattr(repository_ctx, "repo_metadata"):
         return None
     pinned = bool(sha) and (not srcurls or bool(srcsha))

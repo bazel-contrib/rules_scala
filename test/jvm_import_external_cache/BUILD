@@ -1,8 +1,5 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
-# Fetches a jvm_import_external repository in one output base, deletes the
-# jar's source, then fetches it in a second output base that shares the first
-# one's repo contents cache. The second fetch can only succeed from the cache.
 sh_test(
     name = "pinned_is_reused_test",
     size = "large",
