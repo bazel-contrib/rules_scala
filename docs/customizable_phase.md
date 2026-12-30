@@ -98,6 +98,8 @@ The symbols and words are interchangable. If `first` or `last` is used, it puts 
 
 In a coverage build, the default `compile` phase of a Scala target with sources instruments its jar when `ctx.coverage_instrumented()` is true (see [coverage](coverage.md)). `scala_library_for_plugin_bootstrapping` keeps its jar uninstrumented. A phase that replaces `compile` must do this instrumentation too. Coverage reports show only the classes that JaCoCo instruments.
 
+A phase of a binary or test rule can return `coverage_environment`, a dict of environment variables. In a coverage build, `phase_runenvironmentinfo_provider` adds them to `RunEnvironmentInfo`; values from the target's `env` win. The default `write_executable` phase uses this on Windows.
+
 Then you have to call the rule in a `BUILD`
 
 ```py
