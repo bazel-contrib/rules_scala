@@ -41,12 +41,15 @@ compilation_should_fail() {
   fi
 }
 
-teardown_test_repo() {
-  local test_dir="$1"
+# All cases use the same directory, so they share one output base. Only the
+# first case unpacks the external repositories.
+test_repo_dir="${dir}/tmp/test_version"
 
-  #make sure bazel still not running or consuming space for this workspace
-  bazel clean --expunge_async 2>/dev/null
-  rm -rf "$test_dir"
+teardown_test_repo() {
+  if [[ -d "$test_repo_dir" ]]; then
+    cd "$test_repo_dir"
+    teardown_test_tmpdir "$dir" "$test_repo_dir"
+  fi
 }
 
 run_in_test_repo() {
@@ -54,16 +57,13 @@ run_in_test_repo() {
   local TWITTER_SCROOGE_VERSION="${TWITTER_SCROOGE_VERSION:-}"
 
   local test_command=$1
-  local test_dir_prefix=$2
-  local test_target=$3
+  local test_target=$2
 
   cd "${dir}"/test_version
 
-  local timestamp=$(date +%s)
-
-  NEW_TEST_DIR="test_${test_dir_prefix}_${timestamp}"
-
-  cp -r $test_target $NEW_TEST_DIR
+  rm -rf "$test_repo_dir"
+  mkdir -p "${test_repo_dir%/*}"
+  cp -r $test_target "$test_repo_dir"
 
   local scrooge_ws=""
   local scrooge_mod=""
@@ -75,17 +75,14 @@ run_in_test_repo() {
   fi
 
   sed -e "s%\${twitter_scrooge_repositories}%${scrooge_ws}%" \
-      WORKSPACE.template >> $NEW_TEST_DIR/WORKSPACE
+      WORKSPACE.template >> "$test_repo_dir/WORKSPACE"
   sed -e "s%\${twitter_scrooge_repositories}%${scrooge_mod}%" \
-      MODULE.bazel.template >> $NEW_TEST_DIR/MODULE.bazel
+      MODULE.bazel.template >> "$test_repo_dir/MODULE.bazel"
   sed -e "s/--lockfile_mode=error/--lockfile_mode=update/" \
-      ../.bazelrc > $NEW_TEST_DIR/.bazelrc
-  cp ../.bazelversion scrooge_repositories.bzl $NEW_TEST_DIR/
+      ../.bazelrc > "$test_repo_dir/.bazelrc"
+  cp ../.bazelversion scrooge_repositories.bzl "$test_repo_dir/"
 
-  cd $NEW_TEST_DIR
-
-  #make sure bazel still not running or consuming space for this workspace
-  trap "teardown_test_repo '$PWD'" EXIT
+  cd "$test_repo_dir"
 
   ${test_command}
   exit $?
@@ -99,7 +96,6 @@ check_module_bazel_template() {
 
 test_check_module_bazel_template() {
   run_in_test_repo "check_module_bazel_template" \
-    "bzlmod_tidy" \
     "version_specific_tests_dir/"
 }
 
@@ -113,14 +109,14 @@ test_scala_version() {
     test_command="${test_command} -- -//src/main/scala/scalarules/test/twitter_scrooge/..."
   fi
 
-  run_in_test_repo "${test_command}" "scala_version" "version_specific_tests_dir/"
+  run_in_test_repo "${test_command}" "version_specific_tests_dir/"
 }
 
 test_reporter() {
   local SCALA_VERSION="$1"
   local SCALA_TOOLCHAIN="$2"
 
-  run_in_test_repo "compilation_should_fail build //... --repo_env=SCALA_VERSION=${SCALA_VERSION} --extra_toolchains=${SCALA_TOOLCHAIN}" "reporter" "test_reporter/"
+  run_in_test_repo "compilation_should_fail build //... --repo_env=SCALA_VERSION=${SCALA_VERSION} --extra_toolchains=${SCALA_TOOLCHAIN}" "test_reporter/"
 }
 
 test_diagnostic_proto_files() {
@@ -155,7 +151,6 @@ test_twitter_scrooge_versions() {
 
   run_in_test_repo \
     "bazel test //twitter_scrooge/... --test_arg=${TWITTER_SCROOGE_VERSION}" \
-    "scrooge_version" \
     "version_specific_tests_dir/"
 }
 
@@ -168,6 +163,8 @@ fi
 . "${dir}"/test/shell/test_runner.sh
 runner=$(get_test_runner "${1:-local}")
 export USE_BAZEL_VERSION=${USE_BAZEL_VERSION:-$(cat $dir/.bazelversion)}
+
+trap teardown_test_repo EXIT
 
 TEST_TIMEOUT=15 $runner test_check_module_bazel_template
 

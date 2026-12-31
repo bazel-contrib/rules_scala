@@ -35,7 +35,6 @@ def coverage_test(
             "no-sandbox",
             "external",
             "no-remote-exec",
-            "resources:coverage_lock:1",
             "resources:nested_bazel:1",
             "requires-network",
             "no-release",
@@ -53,11 +52,8 @@ def coverage_test(
     never caching at all -- `external` is Bazel's own way of saying that.
     Tagged `no-remote-exec` because the nested build needs this machine's
     checkout.
-    Tagged `resources:coverage_lock:1` because every coverage_test shares one
-    nested output base (see nested_bazel.sh): two of these running at once
-    could race on the same fixture's coverage.dat (e.g. one run's
-    --instrument_test_targets=True result landing where another run without it
-    expected to read its own).
+    Each package uses one of two nested output bases. Tests that share one run
+    one at a time, because they could overwrite each other's coverage.dat.
     Tagged `no-release`, like every other disk-heavy nested-bazel test, so the
     release workflow's constrained disk budget skips it.
     Tagged `skip-toolchain-sweep`: the nested `bazel coverage` runs under its
@@ -83,9 +79,8 @@ def coverage_test(
         bazel_args: extra flags forwarded verbatim to the nested `bazel
             coverage` (e.g. `"--instrument_test_targets=True"`).
         size: test size; defaults to `"large"` (the nested Bazel invocation is
-            slow and, on a cold cache, serializes on the shared output base).
-        tags: test tags; see the defaults above and their rationale in this
-            docstring's first paragraph.
+            slow).
+        tags: test tags. The lock tag of the output base is always added.
         **kwargs: forwarded to the underlying `sh_test` (e.g. extra `data`).
     """
     if (expected_file == None) == (expected_line == None):
@@ -98,7 +93,8 @@ def coverage_test(
     def _quoted(value):
         return "'%s'" % value if " " in value else value
 
-    args = ["--target", _absolutize(target)]
+    output_base = "coverage_base%d" % (hash(native.package_name()) % 2)
+    args = ["--output-base", output_base, "--target", _absolutize(target)]
     for bazel_arg in bazel_args:
         args += ["--bazel-arg", _quoted(bazel_arg)]
     if expected_file:
@@ -119,7 +115,7 @@ def coverage_test(
             "//:MODULE.bazel",
             _NESTED_BAZEL_LIB,
         ],
-        tags = tags,
+        tags = tags + ["resources:%s_lock:1" % output_base],
         # `bazel coverage` doesn't produce a coverage.dat on Windows yet.
         target_compatible_with = select({
             "@platforms//os:windows": ["@platforms//:incompatible"],

@@ -10,7 +10,7 @@
 # sources.
 #
 # Usage:
-#   coverage_test.sh --target <label> [--bazel-arg <flag>]...
+#   coverage_test.sh --output-base <name> --target <label> [--bazel-arg <flag>]...
 #                     (--expected <workspace-relative path> | --expect-line <pattern>)
 #                     [--reject-line <pattern>] [--expect-output <pattern>]
 
@@ -19,6 +19,7 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
+output_base=""
 target=""
 bazel_args=()
 expected=""
@@ -28,6 +29,10 @@ expect_output_pattern=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+  --output-base)
+    output_base="$2"
+    shift 2
+    ;;
   --target)
     target="$2"
     shift 2
@@ -59,14 +64,14 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "${target}" ]] ||
+if [[ -z "${output_base}" ]] || [[ -z "${target}" ]] ||
   { [[ -z "${expected}" ]] && [[ -z "${expect_line_pattern}" ]]; } ||
   { [[ -n "${expected}" ]] && [[ -n "${expect_line_pattern}" ]]; }; then
-  echo "Usage: coverage_test.sh --target <label> [--bazel-arg <flag>]... (--expected <path> | --expect-line <pattern>)" >&2
+  echo "Usage: coverage_test.sh --output-base <name> --target <label> [--bazel-arg <flag>]... (--expected <path> | --expect-line <pattern>)" >&2
   exit 2
 fi
 
-nested_bazel_setup rules_scala_coverage_output_base
+nested_bazel_setup "${output_base}"
 
 if [[ -n "${expect_output_pattern}" ]]; then
   # The instrumenter action only prints its warning when it actually runs, so
