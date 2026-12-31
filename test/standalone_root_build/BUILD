@@ -18,11 +18,12 @@ _NESTED_BAZEL_DATA = [
 # can't be listed as `data` to invalidate the cache the normal way. See
 # test/scala_proto_library_action_label/BUILD.
 _NESTED_BAZEL_TAGS = [
-    "exclusive",
     "external",
     "local",
     "no-release",
     "requires-network",
+    "resources:nested_bazel:1",
+    "resources:standalone_root_build_lock:1",
     "skip-toolchain-sweep",
 ]
 
@@ -30,6 +31,7 @@ _NESTED_BAZEL_TAGS = [
     sh_test(
         name = module_dir.replace("/", "_") + "_standalone_root_build_test",
         size = "large",
+        timeout = "eternal",
         srcs = ["run_test.sh"],
         args = [module_dir],
         data = _NESTED_BAZEL_DATA,
