@@ -1,3 +1,4 @@
+load("//scala:scala.bzl", "scala_library")
 load("//test/expect_build_failure:expect_build_failure.bzl", "expect_build_failure_test", "expect_build_success_test")
 load("//test/expect_build_failure:toolchain_transition.bzl", "toolchain_build_test")
 
@@ -44,4 +45,19 @@ expect_build_failure_test(
     expect = ["expected_external_deps_stamped_label.txt"],
     no_fingerprint_reason = "java_lib_with_a_transitive_external_dep is a plain java_library, so it runs no rules_scala action to fingerprint",
     target = "//test/missing_direct_deps/external_deps:java_lib_with_a_transitive_external_dep",
+)
+
+scala_library(
+    name = "dep_brings_scala_library",
+    testonly = True,
+    srcs = ["UsesScalaLibrary.scala"],
+    scala_version = "2.12.21",
+    tags = ["manual"],
+    deps = ["@rules_scala_test_maven//:org_typelevel_cats_core_2_12"],
+)
+
+toolchain_build_test(
+    name = "dep_brings_scala_library_test",
+    extra_toolchains = ["//test/toolchains:high_level_transitive_deps_strict_deps_error"],
+    target = ":dep_brings_scala_library",
 )

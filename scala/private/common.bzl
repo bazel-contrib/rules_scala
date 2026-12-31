@@ -90,7 +90,7 @@ def collect_jars(
         compile_jars = depset(order = "preorder", transitive = macro_classpath + compile_jars),
         transitive_runtime_jars = depset(transitive = runtime_jars),
         jars2labels = JarsToLabelsInfo(jars_to_labels = jars2labels),
-        transitive_compile_jars = depset(order = "preorder", transitive = macro_classpath + transitive_compile_jars),
+        transitive_compile_jars = depset(order = "preorder", transitive = macro_classpath + compile_jars + transitive_compile_jars),
         deps_providers = deps_providers,
     )
 
