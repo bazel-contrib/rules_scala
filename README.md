@@ -520,6 +520,13 @@ build --strategy=Scalac=worker
 build --worker_sandboxing
 ```
 
+With `--experimental_output_paths=strip`, Bazel before 8.4 needs `--worker_sandboxing` for `Scalac`
+and `--strategy=Javac=sandboxed` for `Javac`. To turn path mapping off for `Scalac`, add:
+
+```txt
+build --modify_execution_info=Scalac=-supports-path-mapping
+```
+
 ## Coverage support
 
 To produce a combined coverage report:
