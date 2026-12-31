@@ -10,13 +10,13 @@ object OptionsParser {
     val optionsMap = mutable.Map[String, String]()
     options.foreach { option =>
       option.split(":", 2) match {
-        case Array(key) =>
-          error(s"Argument $key missing value")
         case Array(key, value) =>
           if (optionsMap.contains(key)) {
             error(s"Argument $key found multiple times")
           }
           optionsMap.put(key, value)
+        case _ =>
+          error(s"Argument $option missing value")
       }
     }
 

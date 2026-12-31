@@ -18,10 +18,13 @@ scala_library_for_plugin_bootstrapping(
             "io/bazel/rulesscala/dependencyanalyzer3/HighLevelCrawlUsedJarFinder.scala",
         ],
         before_2_12_13 = [
-            "io/bazel/rulesscala/dependencyanalyzer/Reporter.scala",
+            "io/bazel/rulesscala/dependencyanalyzer/Reporter_before_2_12_13.scala",
         ],
-        between_2_12_13_and_3 = [
-            "io/bazel/rulesscala/dependencyanalyzer/Reporter213.scala",
+        between_2_12_13_and_2_13_12 = [
+            "io/bazel/rulesscala/dependencyanalyzer/Reporter_since_2_12_13_before_2_13_12.scala",
+        ],
+        between_2_13_12_and_3 = [
+            "io/bazel/rulesscala/dependencyanalyzer/Reporter.scala",
         ],
         between_3_and_3_10 = [
             "io/bazel/rulesscala/dependencyanalyzer3/CompilerCompat.scala",
