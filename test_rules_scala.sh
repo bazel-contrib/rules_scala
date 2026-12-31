@@ -97,5 +97,76 @@ if is_windows; then
     //test/coverage_windows_launcher:no_coverage_launcher_test
 fi
 $runner bazel build $remote_cache_config //test/binary_in_genrule:ScalaBinaryInGenrule --nolegacy_external_runfiles
+
+test_scala_binary_prefers_own_runfiles_manifest() {
+  local callers_runfiles
+
+  bazel build $remote_cache_config //test:HelloLibTest || return
+  bazel build $remote_cache_config //test:ScalaBinary --noenable_runfiles || return
+  callers_runfiles="$(bazel info bazel-bin)/test/HelloLibTest.runfiles"
+  JAVA_RUNFILES="$callers_runfiles" RUNFILES_MANIFEST_FILE="$callers_runfiles/MANIFEST" \
+    "$(bazel info bazel-bin)/test/ScalaBinary"
+}
+
+test_scala_binary_javabin_runs_alone() {
+  local binary runfiles
+
+  bazel build $remote_cache_config //test:ScalaBinary || return
+  binary="$(bazel info bazel-bin)/test/ScalaBinary"
+  runfiles="$binary.runfiles"
+  JAVA_RUNFILES="$runfiles" TEST_SRCDIR="$runfiles" "$("$binary" --print_javabin)" -version
+}
+
+test_scala_repl_hides_java_path_from_child_processes() {
+  bazel build $remote_cache_config //test:HelloLibRepl || return
+  echo 'sys.env.contains("DEFAULT_JAVABIN")' |
+    "$(bazel info bazel-bin)/test/HelloLibRepl" | grep "Boolean = false"
+}
+
+test_scala_binary_singlejar_with_callers_manifest() {
+  local dir result=0
+
+  bazel build $remote_cache_config //test:ScalaBinary{,_deploy.jar} || return
+  dir="$(mktemp -d)"
+  cp -L "$(bazel info bazel-bin)/test/ScalaBinary"{,_deploy.jar} "$dir"
+  JAVABIN="$(bazel info java-home)/bin/java" RUNFILES_MANIFEST_FILE="$PWD/BUILD" \
+    "$dir/ScalaBinary" --singlejar || result=$?
+  rm -rf "$dir"
+  return "$result"
+}
+
+test_scala_binary_with_empty_classpath_entry() {
+  bazel build $remote_cache_config //test:ScalaBinary || return
+  (cd "$(bazel info bazel-bin)/test" &&
+    ./ScalaBinary --classpath_limit=0 --main_advice_classpath=/missing.jar:)
+}
+
+test_scala_binary_in_dir_with_space_and_hash() {
+  local dir result=0
+
+  bazel build $remote_cache_config //test:ScalaBinary "$@" || return
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/a #b.XXXXXX")"
+  cp -RL "$(bazel info bazel-bin)/test/ScalaBinary"{,.runfiles} "$dir"
+  (cd / && "$dir/ScalaBinary" --classpath_limit=0) || result=$?
+  rm -rf "$dir"
+  return "$result"
+}
+
+# Windows uses the exe launcher, whose build fails with --noenable_runfiles.
+if ! is_windows; then
+  argsfile_toolchain=--extra_toolchains=//test/toolchains:use_argument_file_in_runner
+  large_classpath=//test/src/main/scala/scalarules/test/large_classpath:largeClasspath
+  $runner bazel run $remote_cache_config //test:ScalaBinary --noenable_runfiles
+  $runner bazel run $remote_cache_config //test:HelloLibTest --noenable_runfiles
+  $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles
+  $runner bazel run $remote_cache_config $large_classpath --noenable_runfiles $argsfile_toolchain
+  $runner test_scala_binary_prefers_own_runfiles_manifest
+  $runner test_scala_binary_javabin_runs_alone
+  $runner test_scala_repl_hides_java_path_from_child_processes
+  $runner test_scala_binary_singlejar_with_callers_manifest
+  $runner test_scala_binary_with_empty_classpath_entry
+  $runner test_scala_binary_in_dir_with_space_and_hash
+  $runner test_scala_binary_in_dir_with_space_and_hash $argsfile_toolchain
+fi
 $runner bazel build $remote_cache_config //test_statsfile:Simple_statsfile
 $runner bazel build $remote_cache_config //test_statsfile:SimpleNoStatsFile_statsfile --extra_toolchains="//test/toolchains:enable_stats_file_disabled_toolchain"

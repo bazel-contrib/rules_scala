@@ -54,9 +54,10 @@ def _phase_java_wrapper(
         output = wrapper,
         content = """#!/usr/bin/env bash
 {preamble}
-DEFAULT_JAVABIN={javabin}
-JAVA_EXEC_TO_USE=${{REAL_EXTERNAL_JAVA_BIN:-$DEFAULT_JAVABIN}}
-{exec_str}$JAVA_EXEC_TO_USE "$@" {args}
+# The launcher sets this for us, not for the programs that java starts.
+export -n DEFAULT_JAVABIN
+DEFAULT_JAVABIN=${{DEFAULT_JAVABIN:-{javabin}}}
+{exec_str}${{REAL_EXTERNAL_JAVA_BIN:-"$DEFAULT_JAVABIN"}} "$@" {args}
 """.format(
             preamble = wrapper_preamble,
             exec_str = exec_str,

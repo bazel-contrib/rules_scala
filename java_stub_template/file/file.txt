@@ -165,8 +165,10 @@ if [[ "$SINGLEJAR" != 1 || "%needs_runfiles%" == 1 ]]; then
       export TEST_SRCDIR=${TEST_SRCDIR:-$JAVA_RUNFILES}
     elif [[ -f "${self}_deploy.jar" && "%needs_runfiles%" == 0 ]]; then
       SINGLEJAR=1;
+    elif [[ -f "$self.runfiles_manifest" || -f "$RUNFILES_MANIFEST_FILE" ]]; then
+      JAVA_RUNFILES="$self.runfiles"
     else
-      die 'Cannot locate runfiles directory. (Set $JAVA_RUNFILES to inhibit searching.)'
+      die 'Cannot locate runfiles directory or manifest. (Set $JAVA_RUNFILES to inhibit searching.)'
     fi
   fi
 fi
@@ -177,50 +179,44 @@ if is_windows; then
 fi
 
 export JAVA_RUNFILES
-export RUNFILES_MANIFEST_FILE="${JAVA_RUNFILES}/MANIFEST"
 export RUNFILES_MANIFEST_ONLY=%runfiles_manifest_only%
-
-if [ -z "$RUNFILES_MANIFEST_ONLY" ]; then
-  function rlocation() {
-    if [[ "$1" = /* ]]; then
-      echo $1
-    else
-      echo "$(dirname $RUNFILES_MANIFEST_FILE)/$1"
+runfiles_manifest="$JAVA_RUNFILES/MANIFEST"
+# A deploy jar with a given java needs no runfiles. Otherwise look for a file in
+# the tree: with --noenable_runfiles, `bazel run` still creates empty directories.
+if [[ ( "$SINGLEJAR" != 1 || -z "$JAVABIN" ) && ! -e "$JAVA_RUNFILES/%java_wrapper%" ]]; then
+  # Inherited variables may belong to another binary, so our own manifest comes first.
+  for manifest in "$self.runfiles_manifest" "$runfiles_manifest" "$RUNFILES_MANIFEST_FILE"; do
+    if [[ -f "$manifest" ]]; then
+      runfiles_manifest="$manifest"
+      RUNFILES_MANIFEST_ONLY=1
+      break
     fi
-  }
-else
-  if ! is_macos; then
-    # Read file into my_array
-    oifs=$IFS
-    IFS=$'\n'
-    my_array=( $(sed -e 's/\r//g' "$RUNFILES_MANIFEST_FILE") )
-    IFS=$oifs
-
-    # Process each runfile line into a [key,value] entry in runfiles_array
-    # declare -A is not supported on macOS because an old version of bash is used.
-    declare -A runfiles_array
-    for line in "${my_array[@]}"
-    do
-      line_split=($line)
-      runfiles_array[${line_split[0]}]=${line_split[@]:1}
-    done
-  fi
-
-  function rlocation() {
-    if [[ "$1" = /* ]]; then
-      echo $1
-    else
-      if is_macos; then
-        # Print the rest of line after the first space
-        # First, set the first column to empty and print rest of the line
-        # Second, use a trick of awk to remove leading and trailing spaces.
-        echo $(grep "^$1 " $RUNFILES_MANIFEST_FILE | awk '{ $1=""; print }' | awk '{ $1=$1; print }')
-      else
-        echo ${runfiles_array[$1]}
-      fi
-    fi
-  }
+  done
 fi
+export RUNFILES_MANIFEST_FILE="$runfiles_manifest"
+
+# Prints the manifest's path for each runfile named on stdin.
+function manifest_paths() {
+  awk '
+    # The manifest writes a space in a name as \s.
+    !lookup { key = $1; gsub(/\\s/, " ", key); sub(/^ ?[^ ]* /, ""); path[key] = $0; next }
+    !($0 in path) {
+      print "cannot find runfile " $0 " in " ENVIRON["RUNFILES_MANIFEST_FILE"] > "/dev/stderr"
+      exit 1
+    }
+    { print path[$0] }
+  ' "$RUNFILES_MANIFEST_FILE" lookup=1 -
+}
+
+function rlocation() {
+  if [[ "$1" = /* ]]; then
+    echo "$1"
+  elif [[ -z "$RUNFILES_MANIFEST_ONLY" ]]; then
+    echo "$JAVA_RUNFILES/$1"
+  else
+    echo "$1" | manifest_paths
+  fi
+}
 
 if is_macos || [[ ${OSTYPE} == "freebsd" ]]; then
   function md5func() { md5 -q $@ ; }
@@ -231,8 +227,11 @@ fi
 # Set JAVABIN to the path to the JVM launcher.
 %javabin%
 
+# Only an override may carry arguments.
+JAVABIN_CMD=(${REAL_EXTERNAL_JAVA_BIN:-"$JAVABIN"})
+
 if [[ "$PRINT_JAVABIN" == 1 || "%java_start_class%" == "--print_javabin" ]]; then
-  echo -n "$JAVABIN"
+  printf %s "$JAVABIN"
   exit 0
 fi
 
@@ -247,6 +246,13 @@ else
   RUNPATH="${JAVA_RUNFILES}/%workspace_prefix%"
   RUNPATH="${RUNPATH#$PWD/}"
   CLASSPATH=%classpath%
+  if [[ -n "$RUNFILES_MANIFEST_ONLY" ]]; then
+    CLASSPATH=$(
+      set -o pipefail
+      RUNPATH=%workspace_prefix%
+      echo %classpath% | tr : '\n' | sed 's|^[^/]*/\.\./||' | manifest_paths | paste -s -d : -
+    ) || exit 1
+  fi
 fi
 
 # Export the locations which will be used to find the location of the classes from the classpath file.
@@ -308,11 +314,11 @@ function create_and_run_classpath_jar() {
     URI_PREFIX="file:$(pwd)/"  # e.g. "file:/usr/local/foo.jar"
   fi
   
-  URI_PREFIX=${URI_PREFIX//\//\\/}
+  URI_PREFIX=$(sed "s/ /%20/g; s/#/%23/g; s/\//\\\\\//g" <<< "$URI_PREFIX")
   MANIFEST_CLASSPATH="${CLASSPATH_SEPARATOR}${CLASSPATH}"
 
-  MANIFEST_CLASSPATH=$(sed "s/ /%20/g" <<< "${MANIFEST_CLASSPATH}")
-  MANIFEST_CLASSPATH=$(sed "s/$CLASSPATH_SEPARATOR/ $URI_PREFIX/g" <<< "${MANIFEST_CLASSPATH}")
+  MANIFEST_CLASSPATH=$(sed "s/ /%20/g; s/#/%23/g" <<< "${MANIFEST_CLASSPATH}")
+  MANIFEST_CLASSPATH=$(sed "s/$CLASSPATH_SEPARATOR/ :/g; s/ :\// file:\//g; s/ :/ $URI_PREFIX/g" <<< "${MANIFEST_CLASSPATH}")
 
   # Create manifest file
   MANIFEST_FILE="$(mktemp -t XXXXXXXX.jar_manifest)"
@@ -334,12 +340,12 @@ function create_and_run_classpath_jar() {
     MANIFEST_JAR_FILE="$(cygpath --windows "$MANIFEST_JAR_FILE")"
     MANIFEST_FILE="$(cygpath --windows "$MANIFEST_FILE")"
   fi
-  JARBIN="${JARBIN:-$(rlocation "$1")}"
-  $JARBIN cvfm "$MANIFEST_JAR_FILE" "$MANIFEST_FILE" >/dev/null || \
+  JARBIN="$(rlocation "$JARBIN")" || exit 1
+  "$JARBIN" cvfm "$MANIFEST_JAR_FILE" "$MANIFEST_FILE" >/dev/null || \
     die "ERROR: $self failed because $JARBIN failed"
 
   # Execute JAVA command
-  $JAVABIN -classpath "$MANIFEST_JAR_FILE" "${ARGS[@]}"
+  "${JAVABIN_CMD[@]}" -classpath "$MANIFEST_JAR_FILE" "${ARGS[@]}"
   exit_code=$?
   rm -f "$MANIFEST_FILE"
   rm -f "$MANIFEST_JAR_FILE"
@@ -348,8 +354,9 @@ function create_and_run_classpath_jar() {
 
 function run_test_with_argument_file() {
   ARGS_FILE="$(mktemp -t XXXXXXXX.args)"
-  echo "-cp "$CLASSPATH >> $ARGS_FILE
-  $JAVABIN @$ARGS_FILE "${ARGS[@]}"
+  # Unquoted, a # starts a comment in Java argument files. Quoted, \ is an escape.
+  echo "-cp \"${CLASSPATH//\\/\\\\}\"" >> "$ARGS_FILE"
+  "${JAVABIN_CMD[@]}" "@$ARGS_FILE" "${ARGS[@]}"
   exit_code=$?
   rm -f "$ARGS_FILE"
   exit $exit_code
@@ -378,5 +385,5 @@ if is_windows && (("${#CLASSPATH}" > ${CLASSPATH_LIMIT} )); then
 elif (("${#CLASSPATH}" > ${CLASSPATH_LIMIT})); then
   run_test_with_large_classpath "$JARBIN"
 else
-  exec $JAVABIN -classpath $CLASSPATH "${ARGS[@]}"
+  exec "${JAVABIN_CMD[@]}" -classpath "$CLASSPATH" "${ARGS[@]}"
 fi

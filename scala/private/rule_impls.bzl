@@ -212,7 +212,7 @@ def java_bin(ctx):
         javabin = "%s/%s" % (runfiles_root_var, java_path)
     return javabin
 
-def java_bin_windows(ctx):
+def java_bin_rlocationpath(ctx):
     java_runtime = _java_runtime(ctx)
 
     if paths.is_absolute(java_runtime.java_executable_runfiles_path):
