@@ -21,23 +21,19 @@ from lib.update_integrity import (
 
 
 PROTOC_VERSIONS = [
+    "37.1",
+    "37.0",
+    "36.2",
+    "36.1",
+    "36.0",
+    "35.1",
+    "35.0",
+    "34.2",
+    "34.1",
+    "34.0",
+    "33.6",
     "33.5",
     "33.4",
-    # yanked: https://registry.bazel.build/modules/protobuf/33.3
-    "33.2",
-    "33.1",
-    "33.0",
-    "32.1",
-    "32.0",
-    "31.1",
-    "31.0",
-    "30.2",
-    "30.1",
-    "30.0",
-    "29.3",
-    "29.2",
-    "29.1",
-    "29.0",
 ]
 
 PROTOC_RELEASES_URL = "https://github.com/protocolbuffers/protobuf/releases"
@@ -125,7 +121,9 @@ def get_protoc_integrity(platform, version):
 
 
 def add_build_data(platform, exec_compat, existing_build):
-    """Adds `protoc` integrity data to `existing_build` for new protoc versions.
+    """Returns `protoc` build data for exactly the `PROTOC_VERSIONS`.
+
+    Reuses integrity data from `existing_build`, and drops other versions.
 
     Args:
         platform: a platform key from `PROTOC_BUILDS`
@@ -136,11 +134,12 @@ def add_build_data(platform, exec_compat, existing_build):
     Returns:
         a new dictionary to emit as a `PROTOC_BUILDS` entry in the output file
     """
-    integrity = dict(existing_build.get("integrity", {}))
-
-    for version in PROTOC_VERSIONS:
-        if version not in integrity:
-            integrity[version] = get_protoc_integrity(platform, version)
+    existing = existing_build.get("integrity", {})
+    integrity = {
+        version: existing.get(version) or
+            get_protoc_integrity(platform, version)
+        for version in PROTOC_VERSIONS
+    }
 
     return {
         "exec_compat": exec_compat,
@@ -158,8 +157,7 @@ def update_protoc_integrity_data(existing_data):
         existing_data: existing `protoc` integrity data
 
     Returns:
-        a new `{protobuf version: integrity data}` dict combining existing and
-            new `protoc` integrity data
+        a new `{platform: integrity data}` dict for `PROTOC_VERSIONS`
     """
     updated_data = {
         platform: add_build_data(

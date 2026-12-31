@@ -113,6 +113,7 @@ Updates [`protoc/private/protoc_integrity.bzl`](
 Upon a new release of
 [`protocolbuffers/protobuf`](https://github.com/protocolbuffers/protobuf/releases)
 add the new version to the `PROTOC_VERSIONS` at the top of this file and run it.
+The script drops the versions that are not in `PROTOC_VERSIONS`.
 
 ## [`update_compiler_sources_integrity.py`][]
 
