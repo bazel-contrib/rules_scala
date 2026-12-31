@@ -93,6 +93,12 @@ _SCALA_VERSIONS = [
             "//test/path_mapping:binary",
             "--extra_toolchains=//test/semanticdb:semanticdb_nobundle_toolchain",
         ],
+        "scalac_strict_deps_test": [
+            "mapped",
+            "Scalac",
+            "//test/missing_direct_deps/internal_deps:unstamped_jar_dependent_on_some_java_provider",
+            "--extra_toolchains=//test/toolchains:high_level_transitive_deps_strict_deps_error",
+        ],
         "scalac_option_test": [
             "unmapped",
             "Scalac",
