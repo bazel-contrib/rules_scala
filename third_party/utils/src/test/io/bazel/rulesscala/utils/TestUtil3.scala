@@ -21,7 +21,8 @@ object TestUtil extends TestUtilCommon {
       code: String,
       extraClasspath: List[String] = List.empty,
       dependencyAnalyzerParamsOpt: Option[DependencyAnalyzerTestParams] = None,
-      outputPathOpt: Option[Path] = None
+      outputPathOpt: Option[Path] = None,
+      additionalSources: List[String] = List.empty
   ): List[Diagnostic] = {
     val dependencyAnalyzerOptions = dependencyAnalyzerParamsOpt
       .map(getDependencyAnalyzerOptions)
@@ -64,7 +65,9 @@ object TestUtil extends TestUtilCommon {
           "scala_compiler_util_run_code.scala",
           code,
           maybeIncomplete = false
-        ) :: Nil
+        ) :: additionalSources.zipWithIndex.map { (source, index) =>
+          SourceFile.virtual(s"additional_source_$index.scala", source, maybeIncomplete = false)
+        }
       )
       // Follow Scala 2 semantic and handle only errors
       reporter.allErrors.map { err =>

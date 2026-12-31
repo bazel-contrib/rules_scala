@@ -5,11 +5,17 @@ import io.bazel.rulesscala.utils.TestUtil
 import io.bazel.rulesscala.utils.TestUtil._
 
 class UnusedDependencyCheckerTest extends AnyFunSuite {
-  def compileWithUnusedDependencyChecker(code: String, withDirect: List[(String, String)] = Nil): List[String] = {
+  def compileWithUnusedDependencyChecker(
+      code: String,
+      withDirect: List[(String, String)] = Nil,
+      additionalSources: List[String] = Nil,
+      method: DependencyTrackingMethod = DependencyTrackingMethod.HighLevel
+  ): List[String] = {
     val extraClasspath = withDirect.map(_._1)
 
     TestUtil.runCompiler(
       code = code,
+      additionalSources = additionalSources,
       extraClasspath = extraClasspath,
       dependencyAnalyzerParamsOpt =
         Some(
@@ -17,7 +23,7 @@ class UnusedDependencyCheckerTest extends AnyFunSuite {
             directJars = withDirect.map(_._1),
             directTargets = withDirect.map(_._2),
             unusedDeps = true,
-            dependencyTrackingMethod = DependencyTrackingMethod.HighLevel
+            dependencyTrackingMethod = method
           )
         )
     )
@@ -55,4 +61,16 @@ class UnusedDependencyCheckerTest extends AnyFunSuite {
     val errorMessages = compileWithUnusedDependencyChecker(testCode, withDirect = direct)
     assert(errorMessages.isEmpty)
   }
+
+  for (method <- Seq(DependencyTrackingMethod.Ast, DependencyTrackingMethod.HighLevel))
+    test(s"report an unused dependency once for multiple sources with ${method.name}") {
+      val errors = compileWithUnusedDependencyChecker(
+        code = "object A",
+        withDirect = List(apacheCommonsClasspath -> "commonsTarget"),
+        additionalSources = List("object B", "object C"),
+        method = method
+      )
+
+      assert(errors.count(_.contains("commonsTarget")) == 1)
+    }
 }

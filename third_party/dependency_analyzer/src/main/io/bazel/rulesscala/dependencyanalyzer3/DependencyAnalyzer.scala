@@ -1,5 +1,6 @@
 package io.bazel.rulesscala.dependencyanalyzer
 
+import dotty.tools.dotc.CompilationUnit
 import dotty.tools.dotc.core.Contexts.{Context, ctx}
 import dotty.tools.dotc.util.{NoSourcePosition, SrcPos}
 import dotty.tools.dotc.plugins.{PluginPhase, StandardPlugin}
@@ -57,9 +58,15 @@ class DependencyAnalyzerPhase(
 
   override def isEnabled(using Context): Boolean = settings.dependencyTrackingMethod == handles
 
-  override def run(using Context): Unit = runAnalysis()
+  // One analysis covers every unit of the run, so the first unit only provides the context.
+  override def runOn(units: List[CompilationUnit])(using Context): List[CompilationUnit] = {
+    units.headOption.foreach { unit =>
+      runAnalysis(using ctx.fresh.setPhase(this.start).setCompilationUnit(unit))
+    }
+    units
+  }
 
-  private def runAnalysis()(using Context): Unit = {
+  private def runAnalysis(using Context): Unit = {
     val usedJarsToPositions = findUsedJarsAndPositions
     val usedJarPathToPositions = usedJarsToPositions.flatMap { (file, pos) =>
       val path =

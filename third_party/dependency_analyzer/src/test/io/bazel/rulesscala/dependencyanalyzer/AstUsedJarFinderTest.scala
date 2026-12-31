@@ -659,7 +659,7 @@ class AstUsedJarFinderTest extends AnyFunSuite {
   if (isScala3) {
     // Scala 3 puts top-level definitions in a synthetic `<source>$package`
     // object, where `<source>` is the source file's base name. TestUtil
-    // names every compilation unit `scala_compiler_util_run_code.scala`,
+    // names the first compilation unit `scala_compiler_util_run_code.scala`,
     // so top-level givens end up in `scala_compiler_util_run_code$package`.
     val tlPackageObject = "scala_compiler_util_run_code$package"
 
