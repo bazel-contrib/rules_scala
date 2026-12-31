@@ -1,5 +1,6 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//scala:scala.bzl", "scala_binary", "scala_library")
+load("//test/expect_build_failure:expect_build_failure.bzl", "expect_build_success_test")
 load(":worker_key_test.bzl", "worker_key_test")
 
 scala_binary(
@@ -116,3 +117,19 @@ _SCALA_VERSIONS = [
         ],
     }.items()
 ]
+
+expect_build_success_test(
+    name = "build_test",
+    build_args = [
+        "--experimental_output_paths=strip",
+        "--extra_toolchains=//test/semanticdb:semanticdb_nobundle_toolchain",
+        "--strategy=Javac=sandboxed",
+    ],
+    data = ["//test/expect_build_failure:checkout"],
+    target = ":binary",
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    worker_sandboxing = True,
+)
