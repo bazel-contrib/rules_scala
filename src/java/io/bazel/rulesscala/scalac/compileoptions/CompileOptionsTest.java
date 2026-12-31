@@ -30,6 +30,16 @@ public class CompileOptionsTest {
         "args expected to contain single value but got [value-1, value-2, value-3]");
   }
 
+  @Test
+  public void keepsCompilerOptionsThatStartWithTwoDashes() {
+    CompileOptions.Args args =
+        new CompileOptions.Args(
+            new String[] {"--Files", "A.scala", "--ScalacOpts", "--deprecation", "-Werror"});
+
+    assertArrayEquals(args.getOrEmpty("Files"), new String[] {"A.scala"});
+    assertArrayEquals(args.getOrEmpty("ScalacOpts"), new String[] {"--deprecation", "-Werror"});
+  }
+
   private static void assertFails(ThrowingRunnable action, String message) {
     Exception exception = assertThrows(RuntimeException.class, action);
     assertEquals(exception.getMessage(), message);

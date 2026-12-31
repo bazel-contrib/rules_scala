@@ -99,7 +99,6 @@ def compile_scala(
     args.add_all("--ResourceTargets", [p[0] for p in resource_paths])
     args.add_all("--ResourceSources", [p[1] for p in resource_paths])
     args.add_all("--ResourceJars", resource_jars)
-    args.add_all("--ScalacOpts", scalacopts_expanded)
     args.add_all("--SourceJars", all_srcjars)
 
     if dependency_info.need_direct_info:
@@ -114,6 +113,9 @@ def compile_scala(
     # associated fields might be misleading, but renaming is a breaking change
     if dependency_info.unused_deps_mode != "off" or dependency_info.strict_deps_mode != "off":
         args.add_all("--UnusedDepsIgnoredTargets", unused_dependency_checker_ignored_targets)
+
+    # Last, because the worker takes everything after --ScalacOpts for a compiler option.
+    args.add_all("--ScalacOpts", scalacopts_expanded)
 
     outs = [output, statsfile, diagnosticsfile, scaladepsfile] + additional_outputs
 
