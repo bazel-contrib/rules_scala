@@ -87,7 +87,8 @@ public class CompileOptions {
     Args(String[] lines) {
       int opt = 0;
       for (int i = 1, n = lines.length; i <= n; i++) {
-        if (i == n || lines[i].startsWith("--")) {
+        // Compiler options can start with "--" too, so they come last and run to the end.
+        if (i == n || (lines[i].startsWith("--") && !lines[opt].equals("--ScalacOpts"))) {
           index.put(lines[opt].substring(2), Arrays.copyOfRange(lines, opt + 1, i));
           opt = i;
         }
