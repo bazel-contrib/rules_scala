@@ -1,9 +1,11 @@
 package io.bazel.rulesscala.dependencyanalyzer
 
-import scala.tools.nsc.Global
 import io.bazel.rulesscala.scalac.reporter.DepsTrackingReporter
-import scala.collection.JavaConverters._
 
+import scala.jdk.CollectionConverters._
+import scala.tools.nsc.Global
+
+// Calls doReport directly, so FilteringReporter does not drop messages at the same position.
 class Reporter(global: Global) {
   def registerAstJars(usedJarPathToPositions: Map[String, Reporter.this.global.Position]): Unit = {
     global.reporter match {
@@ -13,10 +15,12 @@ class Reporter(global: Global) {
   }
 
   def error(pos: global.Position, message: String): Unit = {
-    global.reporter.error(pos, message)
+    global.reporter.increment(global.reporter.ERROR)
+    global.reporter.doReport(pos, message, global.reporter.ERROR, Nil)
   }
 
   def warning(pos: global.Position, message: String): Unit = {
-    global.reporter.warning(pos, message)
+    global.reporter.increment(global.reporter.WARNING)
+    global.reporter.doReport(pos, message, global.reporter.WARNING, Nil)
   }
 }
