@@ -231,7 +231,7 @@ fi
 JAVABIN_CMD=(${REAL_EXTERNAL_JAVA_BIN:-"$JAVABIN"})
 
 if [[ "$PRINT_JAVABIN" == 1 || "%java_start_class%" == "--print_javabin" ]]; then
-  echo -n "$JAVABIN"
+  printf %s "$JAVABIN"
   exit 0
 fi
 
