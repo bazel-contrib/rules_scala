@@ -22,7 +22,7 @@ source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/te
 target="${1:?usage: jar_exposed_in_bep_test.sh <target> <expected_jar>}"
 expected_jar="${2:?usage: jar_exposed_in_bep_test.sh <target> <expected_jar>}"
 
-nested_bazel_setup "rules_scala_build_event_protocol_output_base"
+nested_bazel_setup "nested_base0"
 
 bes_file="${TEST_TMPDIR:?TEST_TMPDIR must be set}/build_events.txt"
 if ! build_output="$(nested_bazel_run build "${target}" "--build_event_text_file=${bes_file}" 2>&1)"; then

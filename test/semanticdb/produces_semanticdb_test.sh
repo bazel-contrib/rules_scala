@@ -44,7 +44,7 @@ if [[ -z "${toolchain}" || -z "${is_bundle}" || -z "${scala_epoch}" ]]; then
   exit 2
 fi
 
-nested_bazel_setup "rules_scala_semanticdb_output_base"
+nested_bazel_setup "nested_base2"
 
 # "${extra_args[@]}" errors under `set -u` on bash 3.2 (macOS's system bash)
 # when extra_args is empty (the scala2 case passes no extra args), so it's
@@ -52,6 +52,11 @@ nested_bazel_setup "rules_scala_semanticdb_output_base"
 build_args=("--extra_toolchains=${toolchain}")
 if [[ "${#extra_args[@]}" -gt 0 ]]; then
   build_args+=("${extra_args[@]}")
+fi
+if [[ "${is_bundle}" -eq 1 ]]; then
+  # The loose .semanticdb files are not declared outputs in this mode, so a
+  # disk cache hit does not restore them.
+  build_args+=("--disk_cache=")
 fi
 
 if ! build_output="$(nested_bazel_run build "${build_args[@]}" //test/semanticdb:semantic_provider_vars_all 2>&1)"; then

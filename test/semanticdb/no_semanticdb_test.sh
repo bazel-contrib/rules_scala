@@ -12,14 +12,12 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
-nested_bazel_setup "rules_scala_semanticdb_output_base"
+nested_bazel_setup "nested_base2"
 
 bazel_bin="$(nested_bazel_run info bazel-bin 2>/dev/null)"
 target_out="${bazel_bin}/test/semanticdb"
 
-# The nested output base is reused (and kept warm) across semanticdb sh_tests,
-# so target_out may still hold .semanticdb files bundled by an earlier,
-# differently-toolchained run against the same output base.
+# An earlier test with another toolchain can leave .semanticdb files here.
 rm -rf "${target_out}"
 
 if ! build_output="$(nested_bazel_run build //test/semanticdb:all_lib 2>&1)"; then

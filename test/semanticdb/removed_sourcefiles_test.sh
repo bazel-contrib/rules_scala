@@ -13,10 +13,14 @@ set -euo pipefail
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
 
-nested_bazel_setup "rules_scala_semanticdb_output_base"
+nested_bazel_setup "nested_base2"
 
 rule_label="//test/semanticdb:lib_with_tempsrc"
-toolchain_arg="--extra_toolchains=//test/semanticdb:semanticdb_nobundle_toolchain"
+build_args=(
+  "--extra_toolchains=//test/semanticdb:semanticdb_nobundle_toolchain"
+  # Both builds must run the compiler.
+  "--disk_cache="
+)
 newfile_dir="${NESTED_BAZEL_WORKSPACE}/test/semanticdb/tempsrc"
 newfile_path="${newfile_dir}/D.scala"
 
@@ -42,7 +46,7 @@ if [[ "${query_result1}" != *"D.scala"* ]]; then
   exit 1
 fi
 
-if ! build_output="$(nested_bazel_run build "${toolchain_arg}" "${rule_label}" 2>&1)"; then
+if ! build_output="$(nested_bazel_run build "${build_args[@]}" "${rule_label}" 2>&1)"; then
   echo "Expected build of ${rule_label} to succeed with D.scala present." >&2
   echo "${build_output}" >&2
   exit 1
@@ -57,7 +61,7 @@ if [[ "${query_result2}" == *"D.scala"* ]]; then
   exit 1
 fi
 
-if ! build_output="$(nested_bazel_run build "${toolchain_arg}" "${rule_label}" 2>&1)"; then
+if ! build_output="$(nested_bazel_run build "${build_args[@]}" "${rule_label}" 2>&1)"; then
   echo "Expected build of ${rule_label} to succeed after D.scala was removed." >&2
   echo "${build_output}" >&2
   exit 1

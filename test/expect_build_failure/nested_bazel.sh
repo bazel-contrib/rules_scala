@@ -13,7 +13,9 @@
 #
 # Usage (from a script that is run as an `sh_test`):
 #   source ".../nested_bazel.sh"
-#   nested_bazel_setup rules_scala_<something>_output_base
+#   # Tests that build this workspace share the `nested_base<N>` output bases.
+#   # Tag each with the matching "resources:nested_base<N>_lock:1".
+#   nested_bazel_setup nested_base0
 #   output="$(nested_bazel_run build --repo_env=SCALA_VERSION=2.13.18 //some:target 2>&1)"
 #
 # This file only defines functions; it is not meant to be executed directly. It
@@ -82,7 +84,7 @@ NESTED_BAZEL_WORKSPACE=""
 _nested_bazel_output_base=""
 _nested_bazel_real_home=""
 _nested_bazel_common_opts=()
-_nested_bazel_symlink_prefix=""
+_nested_bazel_build_opts=()
 
 _nested_bazel_home_hint() {
   if [[ -n "${RULES_SCALA_NESTED_BAZEL_USE_REAL_HOME:-}" ]]; then
@@ -97,12 +99,9 @@ _nested_bazel_home_hint() {
 # Prepares the environment for nested `bazel` invocations and `cd`s into the real
 # source workspace. Call once before any `nested_bazel_run`.
 #
-# Arg 1: the nested output base directory name (created under /tmp). Every
-# caller that passes the same name shares that output base (each inner
-# `bazel --batch` waits on Bazel's own output-base lock rather than failing),
-# which keeps the extracted external repos warm and avoids multiplying ~1GB
-# of Scala jars across a separate output base per test. Keep this name short
-# (Windows path length limitation).
+# Arg 1: the output base directory name, created under /tmp. Tests that pass the
+# same name share it, so only the first one unpacks the external repos (~1GB).
+# Keep this name short (Windows path length limitation).
 nested_bazel_setup() {
   local output_base_name="${1:?nested_bazel_setup requires an output-base directory name}"
 
@@ -150,12 +149,17 @@ nested_bazel_setup() {
   if [[ -d "${repository_cache}" ]]; then
     _nested_bazel_common_opts+=("--repository_cache=${repository_cache}")
   fi
-  # Keep the nested build's convenience symlinks out of the workspace so they do
-  # not clobber the parent invocation's `bazel-bin` etc. Not added to
-  # `_nested_bazel_common_opts`: `bazel query`/`bazel mod` (unlike build/test/
-  # coverage/info/cquery/aquery) produce no such symlinks and reject this flag
-  # outright, so `nested_bazel_run` adds it for every other subcommand only.
-  _nested_bazel_symlink_prefix="${_nested_bazel_output_base}/convenience_symlinks/"
+  # `bazel query` and `bazel mod` reject --symlink_prefix, so these options are
+  # separate from `_nested_bazel_common_opts`.
+  _nested_bazel_build_opts=(
+    # Do not replace the `bazel-bin` etc. symlinks of the parent build.
+    "--symlink_prefix=${_nested_bazel_output_base}/convenience_symlinks/"
+    # Lets one nested output base reuse what another compiled. `bazel clean`
+    # does not empty it: a test that must run its actions passes `--disk_cache=`.
+    "--disk_cache=/tmp/rules_scala_nested_disk_cache"
+    # Tests read output files directly, so cache hits must write them.
+    "--remote_download_outputs=all"
+  )
 }
 
 # Runs `bazel <subcommand> [args...]` against the nested output base, inserting
@@ -173,7 +177,7 @@ nested_bazel_run() {
     "${_nested_bazel_common_opts[@]}"
   )
   if [[ "${subcommand}" != "query" && "${subcommand}" != "mod" ]]; then
-    cmd+=("--symlink_prefix=${_nested_bazel_symlink_prefix}")
+    cmd+=(${_nested_bazel_build_opts[@]+"${_nested_bazel_build_opts[@]}"})
   fi
   cmd+=("$@")
   if [[ -n "${_nested_bazel_real_home}" && -d "${_nested_bazel_real_home}" ]]; then

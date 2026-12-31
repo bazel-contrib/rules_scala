@@ -46,7 +46,7 @@ fi
 
 # shellcheck source=test/expect_build_failure/nested_bazel.sh
 source "${TEST_SRCDIR:-${RUNFILES_DIR:-$0.runfiles}}/${TEST_WORKSPACE:-_main}/test/expect_build_failure/nested_bazel.sh"
-nested_bazel_setup "rules_scala_scaladoc_test_output_base"
+nested_bazel_setup "nested_base1"
 
 if ! BUILD_OUTPUT=$(nested_bazel_run build "${TARGET}" --extra_toolchains=//test/toolchains:ast_plus_one_deps_unused_deps_warn 2>&1); then
     echo "Build of ${TARGET} failed:" >&2

@@ -124,12 +124,12 @@ sh_test(
         "//scala/private:rules/scala_repl.bzl",
         "//scala/private:rules/scala_test.bzl",
     ] + glob(["*"]),
-    # Uses a nested output base dedicated to only this test.
     # "no-release" as it for some reason fails in GitHub-hosted runners, but not in Buildkite.
     tags = [
         "local",
         "no-release",
         "requires-network",
+        "resources:nested_base2_lock:1",
         "resources:nested_bazel:1",
     ],
 )

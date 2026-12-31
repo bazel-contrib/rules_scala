@@ -30,7 +30,7 @@ if [[ -z "${expected}" || "${#targets[@]}" -eq 0 ]]; then
   exit 2
 fi
 
-nested_bazel_setup "rules_scala_expect_build_failure_output_base"
+nested_bazel_setup "nested_base2"
 
 # One combined query over all targets rather than one per target: each nested
 # `bazel aquery` is expensive.
