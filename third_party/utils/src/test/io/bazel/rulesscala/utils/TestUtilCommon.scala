@@ -28,13 +28,15 @@ trait TestUtilCommon {
    * @param dependencyAnalyzerParamsOpt If set, includes the dependency analyzer
    *                                    plugin with the provided parameters
    * @param outputPathOpt               If non-None, a directory to output the files in
+   * @param additionalSources           Contents of further source files to compile together with `code`
    * @return list of errors returned by the compiler
    */
   def runCompiler(
                    code: String,
                    extraClasspath: List[String] = List.empty,
                    dependencyAnalyzerParamsOpt: Option[DependencyAnalyzerTestParams] = None,
-                   outputPathOpt: Option[Path] = None
+                   outputPathOpt: Option[Path] = None,
+                   additionalSources: List[String] = List.empty
                  ): List[Diagnostic]
 
   def builtinClasspaths: Seq[String]

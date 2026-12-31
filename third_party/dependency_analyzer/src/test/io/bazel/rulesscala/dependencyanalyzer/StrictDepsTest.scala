@@ -7,11 +7,18 @@ import io.bazel.rulesscala.utils.TestUtil._
 class StrictDepsTest extends AnyFunSuite {
   val pluginName = "dependency_analyzer"
 
-  def compileWithDependencyAnalyzer(code: String, withDirect: List[String] = Nil, withIndirect: List[(String, String)] = Nil): List[String] = {
+  def compileWithDependencyAnalyzer(
+      code: String,
+      withDirect: List[String] = Nil,
+      withIndirect: List[(String, String)] = Nil,
+      additionalSources: List[String] = Nil,
+      method: DependencyTrackingMethod = DependencyTrackingMethod.HighLevel
+  ): List[String] = {
     val extraClasspath = withDirect ++ withIndirect.map(_._1)
 
     TestUtil.runCompiler(
       code = code,
+      additionalSources = additionalSources,
       extraClasspath = extraClasspath,
       dependencyAnalyzerParamsOpt =
         Some(
@@ -20,7 +27,7 @@ class StrictDepsTest extends AnyFunSuite {
             indirectJars = withIndirect.map(_._1),
             indirectTargets = withIndirect.map(_._2),
             strictDeps = true,
-            dependencyTrackingMethod = DependencyTrackingMethod.HighLevel
+            dependencyTrackingMethod = method
           )
         )
     )
@@ -68,6 +75,21 @@ class StrictDepsTest extends AnyFunSuite {
     val indirect = List(apacheCommonsClasspath -> commonsTarget)
     compileWithDependencyAnalyzer(testCode, withDirect = direct, withIndirect = indirect).noErrorOn(commonsTarget)
   }
+
+  for (method <- Seq(DependencyTrackingMethod.Ast, DependencyTrackingMethod.HighLevel))
+    test(s"report an indirect dependency once for multiple sources with ${method.name}") {
+      def source(name: String) =
+        s"object $name { org.apache.commons.lang3.ArrayUtils.EMPTY_BOOLEAN_ARRAY.length }"
+
+      val errors = compileWithDependencyAnalyzer(
+        code = source("A"),
+        withIndirect = List(apacheCommonsClasspath -> "commonsTarget"),
+        additionalSources = List(source("B"), source("C")),
+        method = method
+      )
+
+      assert(errors.count(_.contains("commonsTarget")) == 1)
+    }
 
   implicit class `nice errors on sequence of strings`(infos: Seq[String]) {
 

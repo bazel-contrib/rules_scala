@@ -20,7 +20,8 @@ object TestUtil extends TestUtilCommon {
     code: String,
     extraClasspath: List[String] = List.empty,
     dependencyAnalyzerParamsOpt: Option[DependencyAnalyzerTestParams] = None,
-    outputPathOpt: Option[Path] = None
+    outputPathOpt: Option[Path] = None,
+    additionalSources: List[String] = List.empty
   ): List[Diagnostic] = {
     val dependencyAnalyzerOptions =
       dependencyAnalyzerParamsOpt
@@ -32,7 +33,7 @@ object TestUtil extends TestUtilCommon {
       outputPathOpt
         .map(output => new PlainDirectory(new Directory(output.toFile)))
         .getOrElse(new VirtualDirectory("(memory)", None))
-    eval(code = code, compileOptions = compileOptions, output = output)
+    eval(sources = code :: additionalSources, compileOptions = compileOptions, output = output)
   }
 
   class CompatSourcePosition(underlying: Position) extends SourcePosition {
@@ -41,7 +42,7 @@ object TestUtil extends TestUtilCommon {
     override def column = underlying.column
   }
   private def eval(
-    code: String,
+    sources: List[String],
     compileOptions: String,
     output: AbstractFile
   ): List[Diagnostic] = {
@@ -62,8 +63,10 @@ object TestUtil extends TestUtilCommon {
     // looks like a valid scala file -
     // this causes the compiler to report positions correctly. And
     // tests verify that positions are reported successfully.
-    val toCompile = new BatchSourceFile("CompiledCode.scala", code)
-    run.compileSources(List(toCompile))
+    val toCompile = sources.zipWithIndex.map { case (source, index) =>
+      new BatchSourceFile(s"CompiledCode$index.scala", source)
+    }
+    run.compileSources(toCompile)
     reporter.infos.filter(_.severity == reporter.ERROR).toList
     .map{ v => 
       new Diagnostic.Error(v.msg, new CompatSourcePosition(v.pos))
