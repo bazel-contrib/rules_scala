@@ -5,12 +5,13 @@ load("//scala:latest_deps.bzl", "rules_scala_dependencies")
 
 rules_scala_dependencies()
 
-# Before `protobuf_deps()`, which declares an older version.
-rules_jvm_external_version = "6.9"
+# Before `protobuf_deps()`, which declares an older version. 6.10 is the last
+# release that supports `WORKSPACE`.
+rules_jvm_external_version = "6.10"
 
 http_archive(
     name = "rules_jvm_external",
-    sha256 = "7277554de7f63345c639399f5156fe592361de39ffcd3c5424b985c847510bcf",
+    sha256 = "2b8a43e8071bb2300565adf6f41d89a6473434633e901612ddcbbadb911bd89a",
     strip_prefix = "rules_jvm_external-%s" % rules_jvm_external_version,
     url = "https://github.com/bazelbuild/rules_jvm_external/archive/%s.zip" % rules_jvm_external_version,
 )
