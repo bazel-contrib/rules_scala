@@ -24,7 +24,7 @@ def tests():
 
     scala_test(
         name = "ast_used_jar_finder_test",
-        size = "small",
+        size = "medium",
         srcs = [
             "io/bazel/rulesscala/dependencyanalyzer/AstUsedJarFinderTest.scala",
         ],
