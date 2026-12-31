@@ -85,13 +85,6 @@ scala_repl(
     exec_properties = _SCALAC_EXEC_GROUP_PROPS,
 )
 
-# Each test below drives a nested `bazel` against the real source tree, so Bazel
-# does not see the rule implementations as inputs of the test and would serve a
-# cached PASS after a regression in them instead of re-running. Naming them in
-# `data` is the cross-package equivalent of `code_under_test` in
-# expect_build_failure.bzl, which only globs the test's own package. Each test
-# names just the sources that can change its own outcome.
-
 # The seven targets above only prove the *rules* declare the exec_group -- that
 # is what analysis validates. This test additionally proves the property reaches
 # the Scalac *action*; see the script for why that needs a nested `bazel aquery`
@@ -112,22 +105,12 @@ sh_test(
         "//test/scalac_exec_group:JunitTest",
         "//test/scalac_exec_group:Repl",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-        # compile_scala, which wires the Scalac action to the exec_group, plus
-        # the rule definitions that declare it for the targets queried above.
-        "//scala/private:rule_impls.bzl",
-        "//scala/private:rules/scala_binary.bzl",
-        "//scala/private:rules/scala_junit_test.bzl",
-        "//scala/private:rules/scala_library.bzl",
-        "//scala/private:rules/scala_repl.bzl",
-        "//scala/private:rules/scala_test.bzl",
-    ] + glob(["*"]),
+    data = ["//test/expect_build_failure:checkout"],
     # "no-release" as it for some reason fails in GitHub-hosted runners, but not in Buildkite.
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_base2_lock:1",
         "resources:nested_bazel:1",

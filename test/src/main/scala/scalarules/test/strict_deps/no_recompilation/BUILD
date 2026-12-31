@@ -42,14 +42,11 @@ sh_test(
         "--not-expected=test/src/main/scala/scalarules/test/strict_deps/no_recompilation:transitive_dependency_user",
         "--extra-toolchain=//test/toolchains:high_level_transitive_deps_strict_deps_error",
     ],
-    data = [
-        "C.scala",
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "exclusive",
-        "local",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )

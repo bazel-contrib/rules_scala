@@ -187,9 +187,12 @@ sh_test(
             "--is-bundle=" + str(is_bundle),
             "--scala-epoch=" + str(scala_epoch),
         ] + (["--repo_env=SCALA_VERSION=3.3.9"] if scala_epoch == 3 else []),
-        data = _SEMANTICDB_FIXTURE_DATA + (
-            [] if scala_epoch == 3 else [":semantic_provider_vars_all_bundle_fixture_actions" if is_bundle else ":semantic_provider_vars_all_nobundle_fixture_actions"]
-        ),
+        # fixture_actions analyses the fixture under the outer build's default
+        # Scala version, so it can't see a rules change that only affects the
+        # Scala 3 codepath this repo_env override selects.
+        data = ["//test/expect_build_failure:checkout"] if scala_epoch == 3 else _SEMANTICDB_FIXTURE_DATA + [
+            ":semantic_provider_vars_all_%s_fixture_actions" % ("bundle" if is_bundle else "nobundle"),
+        ],
         tags = [
             "resources:nested_base2_lock:1",
             "resources:nested_bazel:1",
@@ -197,12 +200,7 @@ sh_test(
             "no-remote-exec",
             "no-sandbox",
             "requires-network",
-        ] + (
-            # fixture_actions analyses the fixture under the outer build's
-            # default Scala version, so it can't see a rules change that only
-            # affects the Scala 3 codepath this repo_env override selects.
-            ["external"] if scala_epoch == 3 else []
-        ),
+        ],
     )
     for is_bundle in (0, 1)
     for scala_epoch in (2, 3)

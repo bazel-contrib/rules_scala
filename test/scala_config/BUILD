@@ -14,19 +14,13 @@ compiler_dependency_tracking_test_suite(name = "compiler_dependency_tracking_tes
             scala_version,
             expected_library,
         ],
-        data = [
-            "//:MODULE.bazel",
-            "//test/expect_build_failure:nested_bazel.sh",
-            # The coordinates these pin decide which scala-library the aquery sees,
-            # so bumping one must re-run this test.
-            "//third_party/repositories:scala_2_12.bzl",
-            "//third_party/repositories:scala_2_13.bzl",
-        ],
+        data = ["//test/expect_build_failure:checkout"],
         tags = [
             "resources:scala_config_lock:1",
             "resources:nested_bazel:1",
-            "local",
             "no-release",
+            "no-remote-exec",
+            "no-sandbox",
             "requires-network",
         ],
     )
@@ -46,18 +40,13 @@ sh_test(
         "--repo_env=SCALA_VERSION=0.0.0",
         "SCALA_MAJOR_VERSION=.0[.]0.$$",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-        # The repo rule that writes SCALA_MAJOR_VERSION into config.bzl; editing
-        # its logic must re-run this test.
-        "//:scala_config.bzl",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:scala_config_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -72,17 +61,13 @@ sh_test(
         "--repo_env=ENABLE_COMPILER_DEPENDENCY_TRACKING=True",
         "ENABLE_COMPILER_DEPENDENCY_TRACKING=True",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-        "//:scala_config.bzl",
-        "//scala/extensions:config.bzl",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "resources:scala_config_lock:1",
         "resources:nested_bazel:1",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )
@@ -91,15 +76,11 @@ sh_test(
     name = "version_check_overrides_test",
     size = "large",
     srcs = ["version_check_overrides_test.sh"],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-        # Holds the check under test; editing it must re-run this test.
-        "//third_party/repositories:repositories.bzl",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
     ],
 )

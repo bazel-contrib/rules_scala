@@ -9,7 +9,6 @@ coverage.dat against a checked-in expectation or greps it for a line.
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 _COVERAGE_TEST_SH = "//test/coverage_test:coverage_test.sh"
-_NESTED_BAZEL_LIB = "//test/expect_build_failure:nested_bazel.sh"
 
 def _absolutize(target):
     # The nested `bazel coverage` runs from the workspace root, so a
@@ -33,7 +32,6 @@ def coverage_test(
         size = "large",
         tags = [
             "no-sandbox",
-            "external",
             "no-remote-exec",
             "resources:nested_bazel:1",
             "requires-network",
@@ -46,10 +44,6 @@ def coverage_test(
     Exactly one of `expected_file`/`expected_line` must be given;
     `reject_line` is optional and can accompany either. All three check the
     real run's coverage.dat.
-    Tagged `external` rather than fingerprinted for caching: the nested build
-    reads the real source tree, not this test's runfiles (see nested_bazel.sh
-    module docstring), so there is no correct cache key to give it short of
-    never caching at all -- `external` is Bazel's own way of saying that.
     Tagged `no-remote-exec` because the nested build needs this machine's
     checkout.
     Each package uses one of two nested output bases. Tests that share one run
@@ -111,10 +105,7 @@ def coverage_test(
         size = size,
         srcs = [_COVERAGE_TEST_SH],
         args = args,
-        data = [
-            "//:MODULE.bazel",
-            _NESTED_BAZEL_LIB,
-        ],
+        data = ["//test/expect_build_failure:checkout"],
         tags = tags + ["resources:%s_lock:1" % output_base],
         # `bazel coverage` doesn't produce a coverage.dat on Windows yet.
         target_compatible_with = select({

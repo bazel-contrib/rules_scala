@@ -10,3 +10,15 @@ exports_files(
     ],
     visibility = ["//visibility:public"],
 )
+
+# Input for a test whose nested `bazel` reads files that the test cannot list. A
+# test that edits the checkout must be `exclusive` and restore it.
+filegroup(
+    name = "checkout",
+    srcs = [
+        "nested_bazel.sh",
+        "//:MODULE.bazel",
+        "@rules_scala_source_fingerprint//:checkout.txt",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -30,13 +30,9 @@ sh_test(
         "--instrumented-jar",
         "test/coverage_scalatest/a1.jar",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "no-sandbox",
-        "external",
         "no-remote-exec",
         "resources:coverage_base0_lock:1",
         "resources:nested_bazel:1",

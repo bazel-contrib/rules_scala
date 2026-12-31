@@ -20,19 +20,11 @@ load("//third_party/repositories:scala_3_9.bzl", scala_3_9_version = "scala_vers
 # expect_build_failure.bzl macros (which build a label in this same
 # workspace). These tests instead drive a nested `bazel build` from inside
 # that module directly; see success_test.sh/failure_test.sh.
-#
-# The logic under test lives in these two files; listing them re-keys every
-# test here when that logic changes.
-_NESTED_BAZEL_DATA = [
-    "//:MODULE.bazel",
-    "//test/expect_build_failure:nested_bazel.sh",
-    "//scala/private:macros/compiler_sources_integrity.bzl",
-    "//scala/private:macros/scala_repositories.bzl",
-]
 
 _NESTED_BAZEL_TAGS = [
-    "local",
     "no-release",
+    "no-remote-exec",
+    "no-sandbox",
     "requires-network",
     "resources:compiler_sources_integrity_lock:1",
     "resources:nested_bazel:1",
@@ -57,14 +49,12 @@ sh_test(
     name = "default_version_no_warning_test",
     size = "large",
     srcs = ["success_test.sh"],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )
 
 # One target per Scala version configured in third_party/repositories: the
-# newest patch release tracked for each supported major.minor line. Each also
-# lists its own version file in `data`: bumping a coordinate must re-run only
-# that version's test.
+# newest patch release tracked for each supported major.minor line.
 #
 # This list is manual, not derived from a glob: a `load()` statement is
 # static in Starlark, so it can't be generated from a glob() over
@@ -79,22 +69,22 @@ sh_test(
             "--scala-version",
             scala_version,
         ],
-        data = _NESTED_BAZEL_DATA + ["//third_party/repositories:%s.bzl" % bzl_name],
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )
-    for bzl_name, scala_version in [
-        ("scala_2_12", scala_2_12_version),
-        ("scala_2_13", scala_2_13_version),
-        ("scala_3_1", scala_3_1_version),
-        ("scala_3_2", scala_3_2_version),
-        ("scala_3_3", scala_3_3_version),
-        ("scala_3_4", scala_3_4_version),
-        ("scala_3_5", scala_3_5_version),
-        ("scala_3_6", scala_3_6_version),
-        ("scala_3_7", scala_3_7_version),
-        ("scala_3_8", scala_3_8_version),
-        ("scala_3_9", scala_3_9_version),
-        ("scala_3_10", scala_3_10_version),
+    for scala_version in [
+        scala_2_12_version,
+        scala_2_13_version,
+        scala_3_1_version,
+        scala_3_2_version,
+        scala_3_3_version,
+        scala_3_4_version,
+        scala_3_5_version,
+        scala_3_6_version,
+        scala_3_7_version,
+        scala_3_8_version,
+        scala_3_9_version,
+        scala_3_10_version,
     ]
 ]
 
@@ -109,7 +99,7 @@ sh_test(
         "--scala-version",
         "3.1.999",
     ],
-    data = _NESTED_BAZEL_DATA,
+    data = ["//test/expect_build_failure:checkout"],
     tags = _NESTED_BAZEL_TAGS,
 )
 
@@ -119,7 +109,7 @@ sh_test(
         size = "large",
         srcs = ["failure_test.sh"],
         args = args,
-        data = _NESTED_BAZEL_DATA,
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )
     for name, args in [

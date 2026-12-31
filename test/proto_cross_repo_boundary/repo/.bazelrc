@@ -5,3 +5,6 @@ common --enable_platform_specific_config
 build:linux --cxxopt=-std=c++17 --host_cxxopt=-std=c++17
 build:macos --cxxopt=-std=c++17 --host_cxxopt=-std=c++17
 build:windows --cxxopt=/std:c++17 --host_cxxopt=/std:c++17
+
+# The `source_fingerprint` rule of the main module fails on a `bazel-*` link here.
+build --symlink_prefix=/

@@ -7,17 +7,11 @@ sh_test(
     name = "bzl_library_consumer_test",
     size = "large",
     srcs = ["bzl_library_consumer_test.sh"],
-    data = [
-        "//:MODULE.bazel",
-        "//:all_bzl",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ],
-    # `external` runs the test every time, because files outside `data`
-    # declare the tested labels and the consumer module in `consumer/`.
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "external",
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_bazel:1",
     ],

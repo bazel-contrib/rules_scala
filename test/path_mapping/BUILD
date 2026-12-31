@@ -17,11 +17,7 @@ sh_test(
         "ScalaDeployJar",
         "//test/path_mapping:binary",
     ],
-    data = [
-        "//:MODULE.bazel",
-        "//scala/private:phases/phase_merge_jars.bzl",
-        "//test/expect_build_failure:nested_bazel.sh",
-    ] + glob(["*"]),
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
         "local",
         "no-release",

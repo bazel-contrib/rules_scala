@@ -9,18 +9,10 @@ MODULE_DIRS = [
     "third_party/test/new_local_repo",
 ]
 
-_NESTED_BAZEL_DATA = [
-    "//:MODULE.bazel",
-    "//test/expect_build_failure:nested_bazel.sh",
-]
-
-# `external`: forces a fresh run every time, since these modules' files
-# can't be listed as `data` to invalidate the cache the normal way. See
-# test/scala_proto_library_action_label/BUILD.
 _NESTED_BAZEL_TAGS = [
-    "external",
-    "local",
     "no-release",
+    "no-remote-exec",
+    "no-sandbox",
     "requires-network",
     "resources:nested_bazel:1",
     "resources:standalone_root_build_lock:1",
@@ -34,7 +26,7 @@ _NESTED_BAZEL_TAGS = [
         timeout = "eternal",
         srcs = ["run_test.sh"],
         args = [module_dir],
-        data = _NESTED_BAZEL_DATA,
+        data = ["//test/expect_build_failure:checkout"],
         tags = _NESTED_BAZEL_TAGS,
     )
     for module_dir in MODULE_DIRS

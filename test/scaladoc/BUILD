@@ -82,13 +82,11 @@ sh_test(
          "--expect-file=B$$.html",
          "--expect-file=A$$.html"
     ],
-    data = [
-         "//:MODULE.bazel",
-         "//test/expect_build_failure:nested_bazel.sh"
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_base1_lock:1",
         "resources:nested_bazel:1",
@@ -105,13 +103,11 @@ sh_test(
          "--expect-file=B$$.html",
          "--reject-file=A$$.html"
     ],
-    data = [
-         "//:MODULE.bazel",
-         "//test/expect_build_failure:nested_bazel.sh"
-    ],
+    data = ["//test/expect_build_failure:checkout"],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_base1_lock:1",
         "resources:nested_bazel:1",

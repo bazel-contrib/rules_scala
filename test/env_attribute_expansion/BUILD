@@ -17,13 +17,12 @@ sh_test(
     ],
     data = [
         ":expected_run_output.txt",
-        "//:MODULE.bazel",
-        "//test:EnvAttributeBinary",
-        "//test/expect_build_failure:nested_bazel.sh",
+        "//test/expect_build_failure:checkout",
     ],
     tags = [
-        "local",
         "no-release",
+        "no-remote-exec",
+        "no-sandbox",
         "requires-network",
         "resources:nested_base0_lock:1",
         "resources:nested_bazel:1",
