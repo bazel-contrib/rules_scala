@@ -151,6 +151,12 @@ def _phase_compile(
     rjars = p.collect_jars.transitive_runtime_jars
     transitive_compile_jars = p.collect_jars.transitive_compile_jars
     jars2labels = p.collect_jars.jars2labels.jars_to_labels
+    if hasattr(p.collect_jars, "direct_jars"):
+        direct_jars = p.collect_jars.direct_jars
+    else:
+        # A custom collect_jars phase may not return direct_jars. Macro runtime
+        # jars that no direct dep owns can have no label.
+        direct_jars = depset([jar for jar in jars.to_list() if jar.path in jars2labels])
     deps_providers = p.collect_jars.deps_providers
     default_classpath = p.scalac_provider.default_classpath
     toolchain = ctx.toolchains["//scala:toolchain_type"]
@@ -168,6 +174,7 @@ def _phase_compile(
         scalacopts,
         manifest,
         jars,
+        direct_jars,
         srcjars,
         buildijar,
         transitive_compile_jars,
@@ -216,6 +223,7 @@ def _compile_or_empty(
         scalacopts,
         manifest,
         jars,
+        direct_jars,
         srcjars,
         buildijar,
         transitive_compile_jars,
@@ -273,6 +281,7 @@ def _compile_or_empty(
             dependency_info,
             unused_dependency_checker_ignored_targets,
             additional_outputs,
+            direct_jars = direct_jars,
         )
         if instrument:
             _instrument_for_coverage(ctx, scalac_jar, ctx.outputs.jar)

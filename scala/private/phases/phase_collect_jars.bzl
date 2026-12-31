@@ -91,6 +91,7 @@ def _phase_collect_jars(
 
     return struct(
         compile_jars = cjars,
+        direct_jars = deps_jars.direct_jars,
         jars2labels = jars2labels,
         transitive_compile_jars = transitive_compile_jars,
         transitive_runtime_jars = transitive_rjars,
