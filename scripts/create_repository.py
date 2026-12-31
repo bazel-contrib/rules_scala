@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Self
+from typing import Dict, List, Self
 
 import argparse
 import ast
@@ -13,6 +13,8 @@ import re
 import shutil
 import subprocess
 import sys
+
+from update_protoc_integrity import PROTOC_VERSIONS
 
 ROOT_SCALA_VERSIONS = [
     "2.12.21",
@@ -33,14 +35,17 @@ SBT_COMPILER_INTERFACE_VERSION = '1.12.0'
 SBT_UTIL_INTERFACE_VERSION = '1.12.4'
 SCALATEST_VERSION = "3.2.19"
 SCALAFMT_VERSION = "3.10.7"
-PROTOBUF_JAVA_VERSION = "4.33.5"
+# The Scalafmt worker fails if this is older than the `protobuf` module.
+PROTOBUF_JAVA_VERSION = f'4.{PROTOC_VERSIONS[0]}'
 JLINE_VERSION = '3.30.6'
-SCALAPB_VERSION = '1.0.0-alpha.3'
-PROTOC_BRIDGE_VERSION = '0.9.9'
-GRPC_VERSION = '1.79.0'
+# If a new version contains newer Java `protobuf` code, update `protobuf_java` in
+# scala/toolchains_repo.bzl.
+SCALAPB_VERSION = '1.0.0'
+PROTOC_BRIDGE_VERSION = '0.10.0'
+GRPC_VERSION = '1.86.0'
 PROTO_GOOGLE_COMMON_PROTOS_VERSION = '2.66.0'
 GRPC_LIBS = ['netty', 'protobuf', 'stub']
-GUAVA_VERSION = '33.5.0-jre'
+GUAVA_VERSION = '33.7.2-jre'
 
 # This should include values corresponding to `MavenCoordinates.artifact_name`,
 # i.e., group:artifact after stripping any Scala version suffix from artifact.
@@ -89,14 +94,6 @@ def select_root_artifacts(scala_version, scala_major, is_scala_3) -> List[str]:
         scala_major = '3'
         scalapb_major = scala_2_major if minor_version < 3 else scala_major
 
-    # For some reason, com.thesamet.scalapb:compilerplugin_3:0.11.17 depends on
-    # com.thesamet.scalapb:protoc-gen_2.13:0.9.7. Trying to use
-    # com.thesamet.scalapb:protoc-gen_3:0.9.8 causes a crash, saying:
-    # `java.lang.NoClassDefFoundError: Could not initialize class
-    # scalapb.ScalaPbCodeGenerator$`, even though that class is definitely in
-    # that jar. So we stick with protoc-gen_2.13 for now.
-    protoc_bridge_major = scala_2_major
-
     root_artifacts = [
         'com.google.api.grpc:proto-google-common-protos:' +
             PROTO_GOOGLE_COMMON_PROTOS_VERSION,
@@ -104,9 +101,9 @@ def select_root_artifacts(scala_version, scala_major, is_scala_3) -> List[str]:
         f'com.google.protobuf:protobuf-java:{PROTOBUF_JAVA_VERSION}',
         f'com.thesamet.scalapb:compilerplugin_{scalapb_major}:' +
             SCALAPB_VERSION,
-        f'com.thesamet.scalapb:protoc-bridge_{protoc_bridge_major}:' +
+        f'com.thesamet.scalapb:protoc-bridge_{scalapb_major}:' +
             PROTOC_BRIDGE_VERSION,
-        f'com.thesamet.scalapb:protoc-gen_{protoc_bridge_major}:' +
+        f'com.thesamet.scalapb:protoc-gen_{scalapb_major}:' +
             PROTOC_BRIDGE_VERSION,
         f'com.thesamet.scalapb:scalapb-runtime_{scalapb_major}:' +
             SCALAPB_VERSION,
@@ -170,6 +167,8 @@ class MavenCoordinates:
 
     # Canonical name for comparing new and existing artifacts
     artifact_name: str
+
+    _PRERELEASE_SUFFIX = re.compile(r'-(alpha|beta|M|RC).*$')
 
     @staticmethod
     def new(coords) -> Self:
@@ -244,6 +243,15 @@ class MavenCoordinates:
         return self.__compare_versions(other.version, self.version)
 
     def __compare_versions(self, lhs, rhs):
+        # `1.0.0-alpha.3` is older than `1.0.0`.
+        lhs_release = self._PRERELEASE_SUFFIX.sub('', lhs)
+        rhs_release = self._PRERELEASE_SUFFIX.sub('', rhs)
+
+        if lhs == rhs_release:
+            return False
+        if rhs == lhs_release:
+            return True
+
         lhs_parts = lhs.split('.')
         rhs_parts = rhs.split('.')
 
@@ -382,8 +390,6 @@ class ArtifactResolver:
 
         # Populated by `resolve_artifacts`: maps `group:artifact:version` to the
         # sha256 of that artifact's `-sources.jar` (when one is published).
-        # `None` means the sources fetch failed, so nothing is known about any
-        # artifact's sources jar, as opposed to `{}` (none are published).
         self.srcjar_checksums = {}
 
     def resolve_artifacts(
@@ -423,7 +429,7 @@ class ArtifactResolver:
 
         return resolved
 
-    def _fetch_srcjar_checksums(self, root_artifacts) -> Optional[Dict[str, str]]:
+    def _fetch_srcjar_checksums(self, root_artifacts) -> Dict[str, str]:
         """Resolves the `-sources.jar` sha256 for the artifact graph.
 
         Runs a second `coursier fetch` restricted to the `sources` classifier.
@@ -436,7 +442,7 @@ class ArtifactResolver:
 
         Returns:
             a map from `group:artifact:version` to the sha256 of its
-                `-sources.jar`, or `None` if the fetch failed
+                `-sources.jar`, empty if the fetch failed
         """
         try:
             data = self._fetch_artifacts_data(
@@ -444,7 +450,7 @@ class ArtifactResolver:
             )
         except CreateRepositoryError as err:
             print(f'  WARNING: could not resolve sources jars: {err}')
-            return None
+            return {}
 
         checksums = {}
 
@@ -718,20 +724,14 @@ class ArtifactUpdater:
         whose version changed), so it also records the sources hash for
         artifacts already pinned at their latest version. Recording the hash
         lets Bazel serve the `-sources.jar` from the repository cache instead of
-        re-downloading it. Entries whose coordinates have no published sources
-        jar (hence are absent from `srcjar_checksums`) get any stale
-        `srcjar_sha256` removed.
+        re-downloading it. Entries absent from `srcjar_checksums` keep their
+        `srcjar_sha256`, because the resolved graph doesn't contain all entries.
 
         Args:
             artifacts: the artifact repository dictionary to update in place
             srcjar_checksums: a map from `group:artifact:version` to the sha256
-                of that artifact's `-sources.jar`, or `None` if resolving them
-                failed, in which case `artifacts` is left untouched rather than
-                having its existing pins erased
+                of that artifact's `-sources.jar`
         """
-        if srcjar_checksums is None:
-            return
-
         for metadata in artifacts.values():
             srcjar_sha256 = srcjar_checksums.get(
                 ArtifactResolver._strip_classifier(metadata['artifact'])
@@ -739,8 +739,6 @@ class ArtifactUpdater:
 
             if srcjar_sha256:
                 metadata['srcjar_sha256'] = srcjar_sha256
-            elif 'srcjar_sha256' in metadata:
-                del metadata['srcjar_sha256']
 
     # Canonical order of keys within a single artifact's metadata block. Any
     # keys not listed here are appended afterwards in their existing order.

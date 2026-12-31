@@ -39,7 +39,8 @@ DEFAULT_SCALAPB_GRPC_DEPS = [
     "@scala_proto_rules_grpc_stub",
     "@scala_proto_rules_instrumentation_api",
     "@scala_proto_rules_netty_buffer",
-    "@scala_proto_rules_netty_codec",
+    "@scala_proto_rules_netty_codec_base",
+    "@scala_proto_rules_netty_codec_compression",
     "@scala_proto_rules_netty_codec_http",
     "@scala_proto_rules_netty_codec_http2",
     "@scala_proto_rules_netty_codec_socks",
@@ -57,7 +58,7 @@ DEFAULT_SCALAPB_GRPC_DEPS = [
 ]
 
 DEFAULT_SCALAPB_WORKER_DEPS = [
-    "@com_google_protobuf//:protobuf_java",
+    Label("@rules_scala_toolchains//scala_proto:protobuf_java"),
     "@scala_proto_rules_scalapb_compilerplugin",
     "@scala_proto_rules_scalapb_protoc_bridge",
 ] + repositories(SCALA_VERSION, [

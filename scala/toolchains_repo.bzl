@@ -244,6 +244,8 @@ setup_scalafmt_toolchains()
 """
 
 _SCALA_PROTO_TOOLCHAIN_BUILD = """
+load("@bazel_skylib//lib:versions.bzl", "versions")
+load("@com_google_protobuf//:protobuf_version.bzl", "PROTOBUF_JAVA_VERSION")
 load("@rules_scala//scala:providers.bzl", "declare_deps_provider")
 load(
     "@rules_scala//scala_proto/default:default_deps.bzl",
@@ -259,6 +261,19 @@ load(
 setup_scala_proto_toolchains(
     name = "scala_proto",
 {scala_proto_opts})
+
+# ScalaPB 1.0.0 contains Java code that `protobuf` v37.0 generated. This code
+# fails with an older `protobuf-java`.
+alias(
+    name = "protobuf_java",
+    actual = (
+        "@com_google_protobuf//:protobuf_java" if versions.is_at_least(
+            "4.37",
+            PROTOBUF_JAVA_VERSION,
+        ) else "@com_google_protobuf_protobuf_java"
+    ),
+    visibility = ["//visibility:public"],
+)
 
 declare_deps_provider(
     name = "scalapb_compile_deps_provider",

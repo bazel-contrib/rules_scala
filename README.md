@@ -602,9 +602,9 @@ compatible with `rules_scala` 8.x.
 | Bzlmod      | >= 7.4.0, 8.x, 9.x<br/>`rolling`, `last_green`                            |
 | `WORKSPACE` | >= 7.4.0, 8.x |
 
-`rules_scala` 8.x uses `ScalaPB` 1.0.0-alpha.3 and requires `protobuf` v33.4 or
-later. Below are the minimum versions of `protobuf` and related dependencies
-supported for Bazel 7, 8, and 9.
+`rules_scala` 8.x uses `ScalaPB` 1.0.0 and requires `protobuf` v33.4 or later.
+Below are the minimum versions of `protobuf` and related dependencies supported
+for Bazel 7, 8, and 9.
 
 | Dependency | Bazel >= 7.4.0 | Bazel 8.x | Bazel 9.x |
 | :--------: | :------------: | :-------: | :-------: |
@@ -791,6 +791,23 @@ contained `scripts.ScalaPbCodeGenerator`. Remove all references to it.
 ScalaPB options on messages, such as `(scalapb.message).extends`, now take
 effect. If such an option names a class, that class must be on the compile
 classpath of the generated code.
+
+### Update to ScalaPB 1.0.0
+
+The default ScalaPB toolchain now uses ScalaPB 1.0.0, gRPC 1.86.0, and Netty
+4.2. If your build gets a ScalaPB runtime or code that ScalaPB generated from
+another source, update it to ScalaPB 1.0.0 too. See the [ScalaPB changelog](
+https://github.com/scalapb/ScalaPB/blob/v1.0.0/CHANGELOG.md) for the source and
+runtime changes.
+
+Netty 4.2 splits its codec artifact. Replace `@scala_proto_rules_netty_codec`
+with `@scala_proto_rules_netty_codec_base` and
+`@scala_proto_rules_netty_codec_compression`.
+
+ScalaPB 1.0.0 works with `protobuf` v33.4 and later. However, the Java class
+`scalapb.options.Scalapb` needs `protobuf` v37.0 or later, which does not work
+with Bazel 7 or 8.0. This affects code that uses this class directly, and Java
+code generated from `.proto` files that import `scalapb/scalapb.proto`.
 
 ## Breaking changes in `rules_scala` 7.x
 
