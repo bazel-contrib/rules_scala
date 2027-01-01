@@ -764,24 +764,25 @@ loads from `@rules_proto`, import `rules_proto` yourself.
 ### Minimum of `rules_java` 8.5.0
 
 `rules_scala` requires at least `rules_java` 8.5.0 with Bazel 7 and 8, and
-8.14.0 with Bazel 9. It drops support for `rules_java` 7.x. If your build
-overrides `rules_java` to 7.x, or declares `rules_java` 7.x in its `WORKSPACE`
-file, update it to the minimum for your Bazel version or later. Remove
+8.14.0 with Bazel 9. It drops support for `rules_java` 7.x. With Bzlmod,
+`protobuf` v33.4 already declares `rules_java` 8.6.1. If your build overrides
+`rules_java` to 7.x, or declares `rules_java` 7.x in its `WORKSPACE` file,
+update it to the minimum for your Bazel version or later. Remove
 `--experimental_google_legacy_api` if your build used it only for
 `rules_java` 7.x.
 
 Since `rules_java` 8.1.0, the default Java language version is 11, up from 8.
 To keep compiling Java sources for Java 8, set `--java_language_version=8`.
 
-### Update to `rules_jvm_external` 7.3
+### `rules_jvm_external` versions
 
-With Bzlmod, `rules_scala` now depends on `rules_jvm_external` 7.3, so your
-build uses at least this version. It declares `rules_java` 9.3.0, which becomes
-the lowest version that Bzlmod selects without an override. It can read the lock
-files of earlier versions, but pinning again writes a new format.
+`scala_export` works with `rules_jvm_external` 6.9 to 7.3. `rules_scala`
+declares 6.9, so you choose when to update. With Bazel 9, `scala_export` needs
+7.3.
 
-`rules_jvm_external` 7.x does not support `WORKSPACE`. In a legacy `WORKSPACE`
-build, use version 6.10, or 6.9 as the minimum for `scala_export`.
+If `ANDROID_HOME` is set, `rules_jvm_external` 7.x needs `rules_java` 8.9.0 or
+later and Android SDK build tools 35.0.0 or later. It does not support
+`WORKSPACE`, so use 6.9 or 6.10 in a legacy `WORKSPACE` build.
 
 ### Minimum of Scala 2.12
 

@@ -2,7 +2,8 @@
 
 Use the `scala_export` macro. It is the Scala version of
 [`java_export`](https://github.com/bazel-contrib/rules_jvm_external/blob/7.3/docs/api.md#java_export)
-from `rules_jvm_external`, and it needs `rules_jvm_external` 6.9 or later.
+from `rules_jvm_external`, and it needs `rules_jvm_external` 6.9 or later, or 7.3
+with Bazel 9.
 First set up `rules_scala` as the [README](../README.md) shows. In a legacy
 `WORKSPACE`, declare `rules_jvm_external` 6.9 or 6.10 before you call
 `protobuf_deps()`, which declares an older version. Later versions do not support
