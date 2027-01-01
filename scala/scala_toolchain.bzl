@@ -201,16 +201,27 @@ def _expand_patterns(patterns):
     result = []
 
     for p in patterns:
-        exclude = p.startswith("-")
+        exclude = "-" if p.startswith("-") else ""
         p = p.lstrip("-")
-        expanded = str(native.package_relative_label(p)) if p else ""
 
-        # If the original pattern doesn't contain ":", match any target
-        # beginning with the pattern prefix.
-        if expanded and ":" not in p:
-            expanded = expanded[:expanded.rindex(":")]
+        if p.endswith("/"):
+            # "@//" and "@//foo/" are prefixes, but not valid labels.
+            is_repo = p.endswith("//")
+            label = native.package_relative_label((p if is_repo else p[:-1]) + ":all")
+            prefix = str(label).removesuffix(":all")
 
-        result.append(("-" if exclude else "") + expanded)
+            # "@//foo/" matches both "@//foo:bar" and "@//foo/bar:baz".
+            expanded = [prefix] if is_repo else [prefix + ":", prefix + "/"]
+        elif p:
+            label = str(native.package_relative_label(p))
+
+            # If the original pattern doesn't contain ":", match any target
+            # beginning with the pattern prefix.
+            expanded = [label if ":" in p else label[:label.rindex(":")]]
+        else:
+            expanded = [""]
+
+        result.extend([exclude + e for e in expanded])
 
     return result
 

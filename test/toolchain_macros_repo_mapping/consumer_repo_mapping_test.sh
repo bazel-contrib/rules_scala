@@ -9,6 +9,9 @@
 # and `Label()` resolve identically), so the test synthesizes a consumer module
 # in the test's tmpdir and builds it with the nested `bazel` from the shared
 # nested_bazel.sh helper this script sources.
+#
+# The same module checks that the dependency tracking patterns of its toolchains
+# select its own targets, and not the targets of rules_scala.
 
 set -euo pipefail
 
@@ -47,6 +50,12 @@ local_path_override(
     module_name = "latest_dependencies",
     path = "${rules_scala_dir}/deps/latest",
 )
+
+scala_deps = use_extension(
+    "@rules_scala//scala/extensions:deps.bzl",
+    "scala_deps",
+)
+scala_deps.scala()
 EOF
 
 cat >"${scratch_module}/BUILD" <<'EOF'
@@ -59,9 +68,66 @@ EOF
 
 cd "${scratch_module}"
 
-if ! build_output="$(nested_bazel_run build //:testing_toolchains 2>&1)"; then
-  echo "Analyzing setup_scala_testing_toolchain from a consumer module without" \
-    "use_repo(scala_config, \"rules_scala_config\") failed:" >&2
-  echo "${build_output}" >&2
+cat >.bazelrc <<'EOF'
+build --java_runtime_version=17 --tool_java_runtime_version=17
+EOF
+
+mkdir foo foobar patterns
+for package in foo foobar; do
+  touch "${package}/Placeholder.scala"
+  cat >"${package}/BUILD" <<EOF
+load("@rules_scala//scala:scala.bzl", "scala_library")
+
+scala_library(
+    name = "${package}",
+    srcs = ["Placeholder.scala"],
+    visibility = ["//visibility:public"],
+)
+EOF
+done
+
+cat >patterns/BUILD <<'EOF'
+load("@rules_scala//test/dependency_tracking_patterns:patterns_test.bzl", "patterns_test")
+
+_RULES_SCALA = "@rules_scala//test/dependency_tracking_patterns/foo"
+
+_ALL = [
+    "//foo",
+    "//foobar",
+    _RULES_SCALA,
+]
+
+patterns_test(
+    name = "main_repo_test",
+    included = [
+        "//foo",
+        "//foobar",
+    ],
+    patterns = ["@//"],
+    targets = _ALL,
+)
+
+patterns_test(
+    name = "package_test",
+    included = ["//foo"],
+    patterns = ["@//foo/"],
+    targets = _ALL,
+)
+
+patterns_test(
+    name = "external_repo_test",
+    included = [_RULES_SCALA],
+    patterns = ["@rules_scala//test/"],
+    targets = _ALL,
+)
+EOF
+
+# `bazel test` also builds `:testing_toolchains`, although it is not a test.
+if ! test_output="$(nested_bazel_run test --test_output=errors \
+  //:testing_toolchains //patterns:all 2>&1)"; then
+  echo "In a consumer module without use_repo(scala_config, \"rules_scala_config\")," \
+    "setup_scala_testing_toolchain failed (//:testing_toolchains), or dependency" \
+    "tracking patterns selected the wrong targets (//patterns:all):" >&2
+  echo "${test_output}" >&2
   exit 1
 fi
