@@ -39,7 +39,8 @@ DEFAULT_SCALAPB_GRPC_DEPS = [
     "@scala_proto_rules_grpc_stub",
     "@scala_proto_rules_instrumentation_api",
     "@scala_proto_rules_netty_buffer",
-    "@scala_proto_rules_netty_codec",
+    "@scala_proto_rules_netty_codec_base",
+    "@scala_proto_rules_netty_codec_compression",
     "@scala_proto_rules_netty_codec_http",
     "@scala_proto_rules_netty_codec_http2",
     "@scala_proto_rules_netty_codec_socks",
@@ -56,10 +57,20 @@ DEFAULT_SCALAPB_GRPC_DEPS = [
     "@scala_proto_rules_scalapb_runtime_grpc",
 ]
 
-DEFAULT_SCALAPB_WORKER_DEPS = [
-    "@com_google_protobuf//:protobuf_java",
-    "@scala_proto_rules_scalapb_compilerplugin",
-    "@scala_proto_rules_scalapb_protoc_bridge",
-] + repositories(SCALA_VERSION, [
-    "@scala_proto_rules_scalapb_protoc_gen",
-])
+def scalapb_worker_deps(
+        protobuf_java = Label("@rules_scala_toolchains//scala_proto:protobuf_java")):
+    """Returns the dependencies of the ScalaPB worker.
+
+    Args:
+        protobuf_java: the `protobuf_java` target from the toolchains
+            repository. Set it if `scala_toolchains` has a custom `name`.
+    """
+    return [
+        protobuf_java,
+        "@scala_proto_rules_scalapb_compilerplugin",
+        "@scala_proto_rules_scalapb_protoc_bridge",
+    ] + repositories(SCALA_VERSION, [
+        "@scala_proto_rules_scalapb_protoc_gen",
+    ])
+
+DEFAULT_SCALAPB_WORKER_DEPS = scalapb_worker_deps()

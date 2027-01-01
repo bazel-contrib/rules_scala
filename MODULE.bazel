@@ -56,7 +56,14 @@ single_version_override(
     version = "9.6.1",
 )
 
+# If `ANDROID_HOME` is set, 7.x breaks builds that use `rules_java` before 8.9.0
+# or Android SDK build tools before 35.0.0.
 bazel_dep(name = "rules_jvm_external", version = "6.9")
+single_version_override(
+    module_name = "rules_jvm_external",
+    version = "7.3",
+)
+
 bazel_dep(
     name = "protobuf",
     version = "33.4",

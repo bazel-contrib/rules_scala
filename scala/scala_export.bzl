@@ -57,15 +57,14 @@ def scala_export(
     """Builds a `scala_library` and the files to publish it to a Maven repository.
 
     This macro is the Scala version of `java_export` from
-    `rules_jvm_external`. It needs `rules_jvm_external` 6.9 or later. In a
-    legacy `WORKSPACE`, declare `rules_jvm_external` before you call
-    `protobuf_deps()`. Otherwise, `protobuf_deps()` declares an older version.
+    `rules_jvm_external`. It needs `rules_jvm_external` 6.9 or later. For the
+    legacy `WORKSPACE` setup, see `docs/publish_to_maven.md`.
 
     The publish settings, the `pom_template` values, the Maven tags and the
     arguments `deploy_env`, `excluded_workspaces`, `exclusions`,
     `pom_template`, `classifier_artifacts`, `doc_resources` and
     `publish_maven_metadata` work as in
-    [`java_export`](https://github.com/bazel-contrib/rules_jvm_external/blob/6.9/docs/api.md#java_export).
+    [`java_export`](https://github.com/bazel-contrib/rules_jvm_external/blob/7.3/docs/api.md#java_export).
     The javadoc jar contains the Scaladoc of the sources, and it replaces a
     `javadoc` entry of `classifier_artifacts`. The `no-javadocs` tag skips the
     Scaladoc. With Scala 3, the Scaladoc needs `scala_toolchains(scaladoc = True)`
@@ -77,7 +76,10 @@ def scala_export(
       * `name-scaladocs-html`: The Scaladoc HTML.
       * `name-javadoc`: The Scaladoc jar, which is published as the javadoc jar.
       * `name-pom`: The `pom.xml` file.
-      * `name.publish`: Publishes the files with `bazel run`.
+      * `name.publish`: Publishes the files with `bazel run`. With
+        `rules_jvm_external` 7.3, a target whose `maven_coordinates` have a
+        classifier does not have it. The export that lists the target in
+        `classifier_artifacts` publishes it.
 
     Args:
       name: The name of the target.

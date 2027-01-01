@@ -602,9 +602,9 @@ compatible with `rules_scala` 8.x.
 | Bzlmod      | >= 7.4.0, 8.x, 9.x<br/>`rolling`, `last_green`                            |
 | `WORKSPACE` | >= 7.4.0, 8.x |
 
-`rules_scala` 8.x uses `ScalaPB` 1.0.0-alpha.3 and requires `protobuf` v33.4 or
-later. Below are the minimum versions of `protobuf` and related dependencies
-supported for Bazel 7, 8, and 9.
+`rules_scala` 8.x uses `ScalaPB` 1.0.0 and requires `protobuf` v33.4 or later.
+Below are the minimum versions of `protobuf` and related dependencies supported
+for Bazel 7, 8, and 9.
 
 | Dependency | Bazel >= 7.4.0 | Bazel 8.x | Bazel 9.x |
 | :--------: | :------------: | :-------: | :-------: |
@@ -774,6 +774,16 @@ update it to the minimum for your Bazel version or later. Remove
 Since `rules_java` 8.1.0, the default Java language version is 11, up from 8.
 To keep compiling Java sources for Java 8, set `--java_language_version=8`.
 
+### `rules_jvm_external` versions
+
+`scala_export` works with `rules_jvm_external` 6.9 to 7.3. `rules_scala`
+declares 6.9, so you choose when to update. With Bazel 9, `scala_export` needs
+7.3.
+
+If `ANDROID_HOME` is set, `rules_jvm_external` 7.x needs `rules_java` 8.9.0 or
+later and Android SDK build tools 35.0.0 or later. It does not support
+`WORKSPACE`, so use 6.9 or 6.10 in a legacy `WORKSPACE` build.
+
 ### Minimum of Scala 2.12
 
 `rules_scala` requires at least Scala 2.12. If you still need Scala 2.11, use a
@@ -791,6 +801,35 @@ contained `scripts.ScalaPbCodeGenerator`. Remove all references to it.
 ScalaPB options on messages, such as `(scalapb.message).extends`, now take
 effect. If such an option names a class, that class must be on the compile
 classpath of the generated code.
+
+### Update to ScalaPB 1.0.0
+
+The default ScalaPB toolchain now uses ScalaPB 1.0.0, gRPC 1.86.0, and Netty
+4.2. If your build gets a ScalaPB runtime or code that ScalaPB generated from
+another source, update it to ScalaPB 1.0.0 too. See the [ScalaPB changelog](
+https://github.com/scalapb/ScalaPB/blob/v1.0.0/CHANGELOG.md) for the source and
+runtime changes.
+
+Netty 4.2 splits its codec artifact. Replace `@scala_proto_rules_netty_codec`
+with `@scala_proto_rules_netty_codec_base` and
+`@scala_proto_rules_netty_codec_compression`.
+
+ScalaPB 1.0.0 works with `protobuf` v33.4 and later. However, the Java class
+`scalapb.options.Scalapb` needs `protobuf` v37.0 or later, which does not work
+with Bazel 7 or 8.0. This affects code that uses this class directly, and Java
+code generated from `.proto` files that import `scalapb/scalapb.proto`.
+
+`scala_proto` no longer generates ScalaPB code for
+`google/protobuf/descriptor.proto`. It uses the classes from the ScalaPB runtime
+instead. Other generators in `scala_proto_toolchain` still run for this file.
+
+If a custom generator runs together with ScalaPB and uses `protobuf-java`, replace
+`@com_google_protobuf//:protobuf_java` in its dependencies with
+`@rules_scala_toolchains//scala_proto:protobuf_java`.
+
+If a `WORKSPACE` build sets a custom `name` in `scala_toolchains` and uses
+`DEFAULT_SCALAPB_WORKER_DEPS`, replace it with
+`scalapb_worker_deps(protobuf_java = "@<name>//scala_proto:protobuf_java")`.
 
 ## Breaking changes in `rules_scala` 7.x
 

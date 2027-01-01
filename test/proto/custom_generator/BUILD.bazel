@@ -33,6 +33,40 @@ scala_test(
     runtime_deps = [":any_proto_scala"],
 )
 
+# The custom generator must also run for `descriptor.proto`.
+expect_test_success_test(
+    name = "dummy_generator_descriptor_test",
+    bazel_args = [
+        "--extra_toolchains=//test/proto/custom_generator:scala_proto_deps_toolchain",
+        "--extra_toolchains=//test/proto/custom_generator:scala_proto_toolchain",
+    ],
+    target = ":DummyGeneratorDescriptorTest",
+)
+
+scala_proto_library(
+    name = "descriptor_proto_scala",
+    tags = ["manual"],
+    deps = ["@com_google_protobuf//:descriptor_proto"],
+)
+
+scala_test(
+    name = "DummyGeneratorDescriptorTest",
+    size = "small",
+    srcs = ["DummyGeneratorTest.scala"],
+    tags = ["manual"],
+    runtime_deps = [":descriptor_proto_scala"],
+)
+
+# A second generator without output for `descriptor.proto` must not fail.
+expect_test_success_test(
+    name = "additional_generator_test",
+    bazel_args = [
+        "--extra_toolchains=//test/proto/custom_generator:additional_scala_proto_deps_toolchain",
+        "--extra_toolchains=//test/proto/custom_generator:additional_scala_proto_toolchain",
+    ],
+    target = "//test/proto:test_custom_option",
+)
+
 scala_library(
     name = "DummyGenerator",
     srcs = ["DummyGenerator.scala"],
@@ -111,5 +145,47 @@ scala_proto_toolchain(
 toolchain(
     name = "failing_scala_proto_toolchain",
     toolchain = ":failing_scala_proto_toolchain_def",
+    toolchain_type = "//scala_proto:toolchain_type",
+)
+
+scala_library(
+    name = "EmptyGenerator",
+    srcs = ["EmptyGenerator.scala"],
+    deps = [
+        "@rules_scala_toolchains//scala_proto:protobuf_java",
+        "@scala_proto_rules_scalapb_protoc_bridge",
+    ],
+)
+
+declare_deps_provider(
+    name = "additional_scalapb_worker_deps_provider",
+    deps_id = "scalapb_worker_deps",
+    deps = [":EmptyGenerator"] + DEFAULT_SCALAPB_WORKER_DEPS,
+)
+
+scala_proto_deps_toolchain(
+    name = "additional_scala_proto_deps_toolchain_def",
+    dep_providers = scala_proto_deps_providers(
+        worker = ":additional_scalapb_worker_deps_provider",
+    ),
+)
+
+toolchain(
+    name = "additional_scala_proto_deps_toolchain",
+    toolchain = ":additional_scala_proto_deps_toolchain_def",
+    toolchain_type = "//scala_proto:deps_toolchain_type",
+)
+
+scala_proto_toolchain(
+    name = "additional_scala_proto_toolchain_def",
+    generators = {
+        "empty": "test.proto.custom_generator.EmptyGenerator",
+        "scala": "scalapb.ScalaPbCodeGenerator",
+    },
+)
+
+toolchain(
+    name = "additional_scala_proto_toolchain",
+    toolchain = ":additional_scala_proto_toolchain_def",
     toolchain_type = "//scala_proto:toolchain_type",
 )

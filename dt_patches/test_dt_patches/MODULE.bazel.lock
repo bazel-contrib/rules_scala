@@ -200,7 +200,7 @@
   "moduleExtensions": {
     "@@compiler_sources+//:extensions.bzl%compiler_source_repos": {
       "general": {
-        "bzlTransitiveDigest": "VIuhjNhKxAhDhUSkDBrlIrt9q2Fj0dMWpRmg8k/5Xg4=",
+        "bzlTransitiveDigest": "/CLc8qZBpfMtEsfukApIHkhesL5fhSkeOSMVyyTAHgQ=",
         "usagesDigest": "lK8oEbW3EqfevAN05oFwFMdJ09fD4LmzCP/XtrnDBW8=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -364,12 +364,12 @@
             "attributes": {
               "generated_rule_name": "asm",
               "jar_urls": [
-                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
-                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
-                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar"
+                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar",
+                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar",
+                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
               ],
               "srcjar_urls": [],
-              "coordinates": "org.ow2.asm:asm:9.10.1",
+              "coordinates": "org.ow2.asm:asm:9.11.1",
               "rule_name": "scala_import",
               "rule_load": "load(\"@@rules_scala+//scala:scala_import.bzl\", \"scala_import\")",
               "licenses": [
@@ -383,12 +383,12 @@
             "attributes": {
               "generated_rule_name": "asm_analysis",
               "jar_urls": [
-                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
-                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
-                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar"
+                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.11.1/asm-analysis-9.11.1.jar",
+                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-analysis/9.11.1/asm-analysis-9.11.1.jar",
+                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-analysis/9.11.1/asm-analysis-9.11.1.jar"
               ],
               "srcjar_urls": [],
-              "coordinates": "org.ow2.asm:asm-analysis:9.10.1",
+              "coordinates": "org.ow2.asm:asm-analysis:9.11.1",
               "rule_name": "scala_import",
               "rule_load": "load(\"@@rules_scala+//scala:scala_import.bzl\", \"scala_import\")",
               "licenses": [
@@ -402,12 +402,12 @@
             "attributes": {
               "generated_rule_name": "asm_commons",
               "jar_urls": [
-                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
-                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
-                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar"
+                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.11.1/asm-commons-9.11.1.jar",
+                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-commons/9.11.1/asm-commons-9.11.1.jar",
+                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.11.1/asm-commons-9.11.1.jar"
               ],
               "srcjar_urls": [],
-              "coordinates": "org.ow2.asm:asm-commons:9.10.1",
+              "coordinates": "org.ow2.asm:asm-commons:9.11.1",
               "rule_name": "scala_import",
               "rule_load": "load(\"@@rules_scala+//scala:scala_import.bzl\", \"scala_import\")",
               "licenses": [
@@ -421,12 +421,12 @@
             "attributes": {
               "generated_rule_name": "asm_tree",
               "jar_urls": [
-                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
-                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
-                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar"
+                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-tree/9.11.1/asm-tree-9.11.1.jar",
+                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-tree/9.11.1/asm-tree-9.11.1.jar",
+                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.11.1/asm-tree-9.11.1.jar"
               ],
               "srcjar_urls": [],
-              "coordinates": "org.ow2.asm:asm-tree:9.10.1",
+              "coordinates": "org.ow2.asm:asm-tree:9.11.1",
               "rule_name": "scala_import",
               "rule_load": "load(\"@@rules_scala+//scala:scala_import.bzl\", \"scala_import\")",
               "licenses": [
@@ -440,12 +440,12 @@
             "attributes": {
               "generated_rule_name": "asm_util",
               "jar_urls": [
-                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
-                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
-                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar"
+                "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.11.1/asm-util-9.11.1.jar",
+                "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-util/9.11.1/asm-util-9.11.1.jar",
+                "https://mirror.bazel.build/repo1.maven.org/maven2/org/ow2/asm/asm-util/9.11.1/asm-util-9.11.1.jar"
               ],
               "srcjar_urls": [],
-              "coordinates": "org.ow2.asm:asm-util:9.10.1",
+              "coordinates": "org.ow2.asm:asm-util:9.11.1",
               "rule_name": "scala_import",
               "rule_load": "load(\"@@rules_scala+//scala:scala_import.bzl\", \"scala_import\")",
               "licenses": [

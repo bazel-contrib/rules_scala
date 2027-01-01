@@ -17,17 +17,17 @@ artifacts = {
         "srcjar_sha256": "1c9e85e272d0708c6a591dc74828c71603053b48cc75ae83cce56912a2aa063b",
     },
     "com_google_code_gson_gson": {
-        "artifact": "com.google.code.gson:gson:2.12.1",
-        "sha256": "ebee13d5fb7477cd7f1cc010e0c356df8ca80709715248da97f79e35ccb4fbec",
-        "srcjar_sha256": "c5ab4ceb195f2a9278058d6a396c4872a1a07ed8b53fe80230dfd3f173d7cf56",
+        "artifact": "com.google.code.gson:gson:2.15.0",
+        "sha256": "96d3dd843dc2911de01cdabcd50064cb9e860353102a0a78c96fd833d396fc7d",
+        "srcjar_sha256": "e689856e33f12904741d481825ee582fa160f751c741836601bc16666dbc7249",
         "deps": [
             "@com_google_errorprone_error_prone_annotations",
         ],
     },
     "com_google_errorprone_error_prone_annotations": {
-        "artifact": "com.google.errorprone:error_prone_annotations:2.45.0",
-        "sha256": "6ba61510e22944e8aec3fe970972d088d8da132a24f2bc817a43c7b70665cc2b",
-        "srcjar_sha256": "f8def362960be28236286f1c9ee9ba0112be25447c2a7c42efb13f8fc95a3016",
+        "artifact": "com.google.errorprone:error_prone_annotations:2.51.0",
+        "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf",
+        "srcjar_sha256": "bb2412a58d45a34b5cdd1baef3f9f5e3ca5a5d6754174f7ba0789dfe164a4afe",
     },
     "com_google_j2objc_j2objc_annotations": {
         "artifact": "com.google.j2objc:j2objc-annotations:3.1",
@@ -35,9 +35,9 @@ artifacts = {
         "srcjar_sha256": "295938307f4016b3f128f7347101b236ada1394808104519c9e93cd61b64602b",
     },
     "com_google_protobuf_protobuf_java": {
-        "artifact": "com.google.protobuf:protobuf-java:4.33.5",
-        "sha256": "cb9e00d6e3d4b1305f3fdc147490ce347bfe8c05dc821a433b23b2ff28749bb1",
-        "srcjar_sha256": "efd3ceba03a47dbc38a8f95049d6885ad679d98514b0809ab4632884c4e97657",
+        "artifact": "com.google.protobuf:protobuf-java:4.37.1",
+        "sha256": "fd095d0dfc1823c6278def082433c7d644def7518d81f033f13592b1e3c143b3",
+        "srcjar_sha256": "b3a0f7bef1cd58b6a0f340993bd76b5e0a7f7cd5475dd3d2fe4331b429bed5fb",
     },
     "com_lihaoyi_fansi": {
         "artifact": "com.lihaoyi:fansi_2.13:0.5.1",
@@ -91,9 +91,9 @@ artifacts = {
         "srcjar_sha256": "6fef4dfd2eb9f961655f2a3c4ea87c023618d9fcbfb6b104c17862e5afe66b97",
     },
     "io_bazel_rules_scala_guava": {
-        "artifact": "com.google.guava:guava:33.5.0-jre",
-        "sha256": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7",
-        "srcjar_sha256": "79423ae87a2203950e0e3ce2a00682b3b8d8557e631bbf662dba5494fe3b55cb",
+        "artifact": "com.google.guava:guava:33.7.2-jre",
+        "sha256": "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",
+        "srcjar_sha256": "ab6a8934d352629e6d87087a79808b827b64ed18cff6c6b551be99cd8e03244c",
         "deps": [
             "@com_google_errorprone_error_prone_annotations",
             "@com_google_j2objc_j2objc_annotations",
@@ -433,9 +433,9 @@ artifacts = {
         "sha256": "3fbc2e98f05854c3df16df9abaa955b91b15b3ecac33623208ed6424640ef0f6",
     },
     "org_codehaus_mojo_animal_sniffer_annotations": {
-        "artifact": "org.codehaus.mojo:animal-sniffer-annotations:1.26",
-        "sha256": "342f4d815eae69bb980620d0a622862709be37d38f47577675b42c739a962da9",
-        "srcjar_sha256": "56d2844b620f4742f4b1c47d83357745b39cb26c45423d1249066c15eca31a86",
+        "artifact": "org.codehaus.mojo:animal-sniffer-annotations:1.28",
+        "sha256": "9f13635596a6f8bd12f5557c3c88e0bb4ab15c314ed1c816f9172dae5897f917",
+        "srcjar_sha256": "35347775e170c548c0b934c9a14f3c9fab04ac98998b4d3fa091ede7a3027142",
     },
     "org_jline_jline": {
         "artifact": "org.jline:jline:jar:jdk8:3.30.6",
@@ -443,9 +443,9 @@ artifacts = {
         "srcjar_sha256": "19ddde85f755e73bcae0f9d542e5b8207cb9472f6e11367fde1bf4eda3ea04ae",
     },
     "org_jspecify_jspecify": {
-        "artifact": "org.jspecify:jspecify:1.0.0",
-        "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
-        "srcjar_sha256": "adf0898191d55937fb3192ba971826f4f294292c4a960740f3c27310e7b70296",
+        "artifact": "org.jspecify:jspecify:1.0.1",
+        "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "srcjar_sha256": "230c491aac6d2a2b7e66b68d4331b1d2626f1bf3a372c33bbe2b077297e46c45",
     },
     "org_scala_lang_modules_scala_collection_compat": {
         "artifact": "org.scala-lang.modules:scala-collection-compat_2.13:2.14.0",
@@ -626,9 +626,9 @@ artifacts = {
         "sha256": "f412ecbb235c2460b45e63584109723dea8d94b819c78c9bfc38f50cba8546c0",
     },
     "scala_proto_rules_grpc_api": {
-        "artifact": "io.grpc:grpc-api:1.79.0",
-        "sha256": "f09410380ddb66cfe52a5c865624be8af750433f0b550efdfab3dff9df2b97ac",
-        "srcjar_sha256": "da30eec62596e05390e4ea28fa34d110e5d3e2596c8cecdedf98537f8054165d",
+        "artifact": "io.grpc:grpc-api:1.86.0",
+        "sha256": "3e048f3dc30deafb3e0439c6fdcedd52147aa410085d34284200a2f561938817",
+        "srcjar_sha256": "74b8aa4cdb64145816918acb1448ecf0b22b6c1a649ead0999f65b9b8d47f2de",
         "deps": [
             "@com_google_code_findbugs_jsr305",
             "@com_google_errorprone_error_prone_annotations",
@@ -636,17 +636,17 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_context": {
-        "artifact": "io.grpc:grpc-context:1.79.0",
-        "sha256": "d911eb41290d3d6dd7ff521b77e80b455d58459e939fe8dbf21c4795d951655c",
-        "srcjar_sha256": "65a958201c9c9a34c4ecfc98d3ac33a498e52940ed43bfb1eeee9f551f41a288",
+        "artifact": "io.grpc:grpc-context:1.86.0",
+        "sha256": "449dbd2f312f278cc0f75f46a7621f51de0f56f7fe6808453083f19df9830906",
+        "srcjar_sha256": "b95f635399c70136e7fe6d3c1bf07fd6a77287599dcbc890592d9c3fb398060d",
         "deps": [
             "@scala_proto_rules_grpc_api",
         ],
     },
     "scala_proto_rules_grpc_core": {
-        "artifact": "io.grpc:grpc-core:1.79.0",
-        "sha256": "3905dcc7d56288fa4b102f0af94f941c393167ec5fce1fc2a9662f2a9c53821b",
-        "srcjar_sha256": "482ec98d4412d906cbba4b4bc3c51e61e41f94bcd153227b527c4221b6962627",
+        "artifact": "io.grpc:grpc-core:1.86.0",
+        "sha256": "52ae254adab51964b8b9493bdfdc89355c5459a04e63d3a4b7f964f31b74064f",
+        "srcjar_sha256": "d6c413bd60fee21cac7606bcc68f66e0cc415f03b56aa1b41af64dc066c441a9",
         "deps": [
             "@com_google_android_annotations",
             "@com_google_code_gson_gson",
@@ -659,9 +659,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_netty": {
-        "artifact": "io.grpc:grpc-netty:1.79.0",
-        "sha256": "7cb02da891d6409459bb602be68e63be2419af12e96c97ff64ef758f6a150acd",
-        "srcjar_sha256": "118af93f35064a48b86bdbc8480314265632141569299024bf748305140b6710",
+        "artifact": "io.grpc:grpc-netty:1.86.0",
+        "sha256": "eea254167d154640435866ac6607901179dc7594ba735565cc8a87a70d68da92",
+        "srcjar_sha256": "dec0ab32b8b3ca7f99f137cac65dca191f1af6daa3c28769b39790170fdafee8",
         "deps": [
             "@com_google_errorprone_error_prone_annotations",
             "@io_bazel_rules_scala_guava",
@@ -676,9 +676,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_protobuf": {
-        "artifact": "io.grpc:grpc-protobuf:1.79.0",
-        "sha256": "3985a84170198c1a50d36011285ed43d78477c8e9a4b5e4a8ae038a03a8b8241",
-        "srcjar_sha256": "4d919d895039f603bbbaa501bf0ee01de2adc5b43b36b2b2ed7cf0ab3fdde46a",
+        "artifact": "io.grpc:grpc-protobuf:1.86.0",
+        "sha256": "ae40df2c07a21df6d0a89620fe2e1956bf7054b3778bd67c45d0a32089703d4e",
+        "srcjar_sha256": "5e0102827e38afe9e5f197cde55be12cb6641124c80d3d23811bae562dfcb60b",
         "deps": [
             "@com_google_code_findbugs_jsr305",
             "@com_google_protobuf_protobuf_java",
@@ -689,9 +689,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_protobuf_lite": {
-        "artifact": "io.grpc:grpc-protobuf-lite:1.79.0",
-        "sha256": "27a1bc17bdd0a9f1432bd299d51773f5cf1f20e14a6fc943754a34be4029a596",
-        "srcjar_sha256": "ffe979c8f74cb8f6b92b3566922b1d3893112321b564b57189cefc9e603efd34",
+        "artifact": "io.grpc:grpc-protobuf-lite:1.86.0",
+        "sha256": "cb88d44187f2cdddccf590953b4cc132342fd61e42e48722061b251e61ad033d",
+        "srcjar_sha256": "069a77cb756f9661f82932b74f9ece9d2bf23af60eac7429bffd3e5b57f0191b",
         "deps": [
             "@com_google_code_findbugs_jsr305",
             "@io_bazel_rules_scala_guava",
@@ -699,9 +699,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_stub": {
-        "artifact": "io.grpc:grpc-stub:1.79.0",
-        "sha256": "6ac28427db750e24dc89421230e63927fb49e9ec0bee8cecb0634c90785c8ac3",
-        "srcjar_sha256": "b3b85e6756c699ddb66a6a685924b757875c97d506982b211f2dc70518af049d",
+        "artifact": "io.grpc:grpc-stub:1.86.0",
+        "sha256": "ff4a45fa9bfbedf9f5cda3a2e9834d4da5ed32fc9ed003cc0823d69cd00a65f4",
+        "srcjar_sha256": "916ed530b60c122484a59ec6458732a5b771a3c3d74c31b94305d83a603161f7",
         "deps": [
             "@com_google_errorprone_error_prone_annotations",
             "@io_bazel_rules_scala_guava",
@@ -710,9 +710,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_grpc_util": {
-        "artifact": "io.grpc:grpc-util:1.79.0",
-        "sha256": "3ed8871e5f740f4d3254b6fc0011612d7e8be97b684dce36a763a9c599a95329",
-        "srcjar_sha256": "f391cce848ffd7383469b8c205233f2450c995cea5b5b440c9cf3e84f23d2395",
+        "artifact": "io.grpc:grpc-util:1.86.0",
+        "sha256": "22dc43b43ed5d51e8ae22bfd363c00c8931486026285c50d66ee0531154dedf1",
+        "srcjar_sha256": "fda53936c9a0909aeca1bdae00ffe7382d2179eb5af2174974929c5ee23b689d",
         "deps": [
             "@io_bazel_rules_scala_guava",
             "@org_codehaus_mojo_animal_sniffer_annotations",
@@ -725,42 +725,54 @@ artifacts = {
         "sha256": "671f7147487877f606af2c7e39399c8d178c492982827305d3b1c7f5b04f1145",
     },
     "scala_proto_rules_netty_buffer": {
-        "artifact": "io.netty:netty-buffer:4.1.130.Final",
-        "sha256": "00a522b67ea35cb7b4dd9cf27f85c6c58f5e306785aa045302e5f6b2d4944a87",
-        "srcjar_sha256": "c30cbe8f4c131d6a99ddb84557a7b781923a2d3d980e11c8a7ca2934a39b88d0",
+        "artifact": "io.netty:netty-buffer:4.2.17.Final",
+        "sha256": "0d249178ec0204b35a6ad3e5ac8a6c2ecb3eb496c6cdae40b8eca4fa3cb6a0c7",
+        "srcjar_sha256": "9028d0c6be13d77d4520e8bfd812a85242886a31901242954cdb5381a2e25768",
         "deps": [
             "@scala_proto_rules_netty_common",
         ],
     },
-    "scala_proto_rules_netty_codec": {
-        "artifact": "io.netty:netty-codec:4.1.130.Final",
-        "sha256": "52636bc29bd62120b97bbe5d1d21eab9b1cb2bef8efbb54d2221c5f3fa08d8cd",
-        "srcjar_sha256": "7865db4844cc11bc0530bef0b26b232a9c4fed52e2c59a4f70f1eabd51fb667b",
+    "scala_proto_rules_netty_codec_base": {
+        "artifact": "io.netty:netty-codec-base:4.2.17.Final",
+        "sha256": "3b92bc3b7d231fa6f4889b2b9281cae6b634428b8121fb1b9b5fccba1543d352",
+        "srcjar_sha256": "6ceeb96652e02933159e23de5d86b84d82353f3492c2e56e45a5707f006d1453",
         "deps": [
             "@scala_proto_rules_netty_buffer",
             "@scala_proto_rules_netty_common",
             "@scala_proto_rules_netty_transport",
         ],
     },
-    "scala_proto_rules_netty_codec_http": {
-        "artifact": "io.netty:netty-codec-http:4.1.130.Final",
-        "sha256": "5b6addc1df7b3397a193bd6544a8bfdb18ecac99fd13bee4ec75b1781a664e5e",
-        "srcjar_sha256": "ae30ea9700c45d53227a9dfcc3f229ea48c9f2066062183aacaf9ca675a99c95",
+    "scala_proto_rules_netty_codec_compression": {
+        "artifact": "io.netty:netty-codec-compression:4.2.17.Final",
+        "sha256": "425b287a1f36986a5c8edd76379a49decdf99d284f3454f3fa607a073bfb2c18",
+        "srcjar_sha256": "ba92c60e168243ca415b7221c6b83754f77d654e719a2368bfd059d92fb9ac4c",
         "deps": [
             "@scala_proto_rules_netty_buffer",
-            "@scala_proto_rules_netty_codec",
+            "@scala_proto_rules_netty_codec_base",
+            "@scala_proto_rules_netty_common",
+            "@scala_proto_rules_netty_transport",
+        ],
+    },
+    "scala_proto_rules_netty_codec_http": {
+        "artifact": "io.netty:netty-codec-http:4.2.17.Final",
+        "sha256": "a5bde91ac82ab90579df6559c0bd7ea6ae37460e3f18116ab4122194283b3669",
+        "srcjar_sha256": "741db7d729dedf51a6a98f577fedaf658001a74940d215028a9b6671d4eb3cf5",
+        "deps": [
+            "@scala_proto_rules_netty_buffer",
+            "@scala_proto_rules_netty_codec_base",
+            "@scala_proto_rules_netty_codec_compression",
             "@scala_proto_rules_netty_common",
             "@scala_proto_rules_netty_handler",
             "@scala_proto_rules_netty_transport",
         ],
     },
     "scala_proto_rules_netty_codec_http2": {
-        "artifact": "io.netty:netty-codec-http2:4.1.130.Final",
-        "sha256": "f8ffdb550368fd5dee7c7f1393fa49552522f280ed8de96aebf4269cab0dc8f3",
-        "srcjar_sha256": "882b21352c8301655d4df8b45c9975fc5519f76260f7ce3d5e37aeb76bdea049",
+        "artifact": "io.netty:netty-codec-http2:4.2.17.Final",
+        "sha256": "450af97424cf58d2d72ad4d476d9e290f2fdf69fa181c289a6e6dd176bb86a7b",
+        "srcjar_sha256": "c1ccc67b32aab6e26c7cca2162d4f5b37d7e6c8512ace31e7b16885d343a5b44",
         "deps": [
             "@scala_proto_rules_netty_buffer",
-            "@scala_proto_rules_netty_codec",
+            "@scala_proto_rules_netty_codec_base",
             "@scala_proto_rules_netty_codec_http",
             "@scala_proto_rules_netty_common",
             "@scala_proto_rules_netty_handler",
@@ -768,28 +780,28 @@ artifacts = {
         ],
     },
     "scala_proto_rules_netty_codec_socks": {
-        "artifact": "io.netty:netty-codec-socks:4.1.130.Final",
-        "sha256": "9b8f8b2fab256411936ddf5358c3eb6b184c49ea7b8b01f40d473fa94ed7b92c",
-        "srcjar_sha256": "7657bd88e4d65c85d255047c2d5a942210f66f9a85cd6acbb4fdd2ff0a1f4aa0",
+        "artifact": "io.netty:netty-codec-socks:4.2.17.Final",
+        "sha256": "6b5760cc512cee1f7515e25010892471f3995045f84cd6c1d1b6e6cee534733c",
+        "srcjar_sha256": "9588c937dd4d45924366b8b3cc26d5b2fefd28d3c99a1dfd22f246d37f0ba755",
         "deps": [
             "@scala_proto_rules_netty_buffer",
-            "@scala_proto_rules_netty_codec",
+            "@scala_proto_rules_netty_codec_base",
             "@scala_proto_rules_netty_common",
             "@scala_proto_rules_netty_transport",
         ],
     },
     "scala_proto_rules_netty_common": {
-        "artifact": "io.netty:netty-common:4.1.130.Final",
-        "sha256": "53921f28dd5a352b1bed0e1cbcc54d013dc60ffebeae9b2b1e53eabef317e581",
-        "srcjar_sha256": "9c986998ea0ed5416f15f93fa097d39c83e84ee7d64c954fae332b407a04f4ce",
+        "artifact": "io.netty:netty-common:4.2.17.Final",
+        "sha256": "502aae2a6680e9bca3558a3fa098f06dc4d87340b8b714e925a6d690871c092a",
+        "srcjar_sha256": "1031986cface34d2b85c956358e30930633e2be8dbccc0082786c88fb7fa6f1d",
     },
     "scala_proto_rules_netty_handler": {
-        "artifact": "io.netty:netty-handler:4.1.130.Final",
-        "sha256": "98c78ec187ca30a4b9775bf6f632f5c9929db6bf06a60e6971f945813880ca0f",
-        "srcjar_sha256": "4fd9ed997c051fdf45f9a9283a0c461b09a5d5001b80f495508871ff048a7b4a",
+        "artifact": "io.netty:netty-handler:4.2.17.Final",
+        "sha256": "4df11c7520b556c5e2c84b939182699d48fcbb09e97a6bb5e1c0b6835227d126",
+        "srcjar_sha256": "aef5ab6dff6ab194ba950a07a32d0e301adab0e3323994e5a7d52b575089ac9d",
         "deps": [
             "@scala_proto_rules_netty_buffer",
-            "@scala_proto_rules_netty_codec",
+            "@scala_proto_rules_netty_codec_base",
             "@scala_proto_rules_netty_common",
             "@scala_proto_rules_netty_resolver",
             "@scala_proto_rules_netty_transport",
@@ -797,30 +809,31 @@ artifacts = {
         ],
     },
     "scala_proto_rules_netty_handler_proxy": {
-        "artifact": "io.netty:netty-handler-proxy:4.1.130.Final",
-        "sha256": "33656875d0001587eea4a9778cf2242b418bc887ed03b2d37ef3969e0b7d3b5e",
-        "srcjar_sha256": "8f6b51692e0d2f8f228f8ff22eefa155a774194972bd814cbe34fbd052da7e21",
+        "artifact": "io.netty:netty-handler-proxy:4.2.17.Final",
+        "sha256": "94089bea6ba6f3248725f2bf233aa2bc70ac1547c21b9bdfc7548f710a845aa0",
+        "srcjar_sha256": "4f75431f2002496392f6d41bab00789233e098a49e4d2e8ad05d44149c71e84f",
         "deps": [
             "@scala_proto_rules_netty_buffer",
-            "@scala_proto_rules_netty_codec",
+            "@scala_proto_rules_netty_codec_base",
             "@scala_proto_rules_netty_codec_http",
             "@scala_proto_rules_netty_codec_socks",
             "@scala_proto_rules_netty_common",
+            "@scala_proto_rules_netty_handler",
             "@scala_proto_rules_netty_transport",
         ],
     },
     "scala_proto_rules_netty_resolver": {
-        "artifact": "io.netty:netty-resolver:4.1.130.Final",
-        "sha256": "48c5b218a89d184e1b601d46433957f515fcefdb4464182b1348bce4f5a18f35",
-        "srcjar_sha256": "d74be8e1306c4e17b783622cda547c33031b7f1957c77f07d1a29575ddb746e3",
+        "artifact": "io.netty:netty-resolver:4.2.17.Final",
+        "sha256": "7a4b599b9c0c29a505d3b7311f142df883fb27d0f67495a7cbaf533b0e456623",
+        "srcjar_sha256": "4664feb4826b7e7a64ac31c1478b2353956e6f008782242efbf0617f93afc53c",
         "deps": [
             "@scala_proto_rules_netty_common",
         ],
     },
     "scala_proto_rules_netty_transport": {
-        "artifact": "io.netty:netty-transport:4.1.130.Final",
-        "sha256": "1bf573266d271f856705a9984d25449c56a1d73c02a16af12033ceccfe555dbb",
-        "srcjar_sha256": "ab3776dda65078cb019a8c6c5c10dfb66c72115a13f2d3248b52c2fc7c6f7414",
+        "artifact": "io.netty:netty-transport:4.2.17.Final",
+        "sha256": "d2409ce3a735cbab4188d0ea5d82abed823a6a07a8389f49af4a9e1243a562bc",
+        "srcjar_sha256": "df26e134f607686089a07679f8265316dc9c87e6c1d70608473a8c098a6ecbbe",
         "deps": [
             "@scala_proto_rules_netty_buffer",
             "@scala_proto_rules_netty_common",
@@ -828,9 +841,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_netty_transport_native_unix_common": {
-        "artifact": "io.netty:netty-transport-native-unix-common:4.1.130.Final",
-        "sha256": "cf5efc4168597d7cd14695b469418cac2a1134533f9a0c82ef0538d796fd39e1",
-        "srcjar_sha256": "12f5691191952f07da3715fcbb29bea851ce6514cd69f4d88796d8da12a09526",
+        "artifact": "io.netty:netty-transport-native-unix-common:4.2.17.Final",
+        "sha256": "e01aa467b9104de54a57c08c290f70b22e53ec97cf5583c87c112170ef5832cc",
+        "srcjar_sha256": "f2d2503822aeea34087bdf7a817b266f3604bee2e61c9cf5dcbefe50a9a5689c",
         "deps": [
             "@scala_proto_rules_netty_buffer",
             "@scala_proto_rules_netty_common",
@@ -867,9 +880,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_scalapb_compilerplugin": {
-        "artifact": "com.thesamet.scalapb:compilerplugin_2.13:1.0.0-alpha.3",
-        "sha256": "0235bf7d1e8d4fca860543fb60abe84739cd73fae27610894deebe1cb63987d7",
-        "srcjar_sha256": "052b989fe8dc5d49a9df3f7aa813fe2e6e5f02ea3b5e629d4d478c11236cfc20",
+        "artifact": "com.thesamet.scalapb:compilerplugin_2.13:1.0.0",
+        "sha256": "fe54d852ef250510d647fe213ee34c8da814642e9174bb91329f613f1a03216c",
+        "srcjar_sha256": "542f20912045f9e9264bdb7d8699f203baa75d449d3a5322eefef25afb0eb1c5",
         "deps": [
             "@com_google_protobuf_protobuf_java",
             "@io_bazel_rules_scala_scala_library",
@@ -878,36 +891,36 @@ artifacts = {
         ],
     },
     "scala_proto_rules_scalapb_lenses": {
-        "artifact": "com.thesamet.scalapb:lenses_2.13:1.0.0-alpha.3",
-        "sha256": "2e98ceb862a97fa985ebc65f797fb6a0f519f25c7099a7529015cf4b5926671d",
-        "srcjar_sha256": "6a349905cd24fdc22d7f30527e21b54679e58ea5cd5c4966f0b96f3bf111fa61",
+        "artifact": "com.thesamet.scalapb:lenses_2.13:1.0.0",
+        "sha256": "eb446159c3a7f7a8fc90b493c32cd6d44a044ffb0c6aea2db6f7b159bb6f0288",
+        "srcjar_sha256": "5376b9b2318505f4a47808451b23a4e85c5b0400f4c4ac2e3f7dd86d81721676",
         "deps": [
             "@io_bazel_rules_scala_scala_library",
             "@org_scala_lang_modules_scala_collection_compat",
         ],
     },
     "scala_proto_rules_scalapb_protoc_bridge": {
-        "artifact": "com.thesamet.scalapb:protoc-bridge_2.13:0.9.9",
-        "sha256": "d3b70d7ef67e9186d25b10898b115d27bf2ccf53e9f3d136404420d2ec52ed66",
-        "srcjar_sha256": "c24b3ec355846168fce61b2d1ce0d7cee49079d799a1411b1cdea0d364c6794c",
+        "artifact": "com.thesamet.scalapb:protoc-bridge_2.13:0.10.0",
+        "sha256": "6d1ca2f47280a4c7997ac395bf5bbf5a1ae0fcdbe7caf091ef7b4d4aed50ec9f",
+        "srcjar_sha256": "ec722a321524b872e2db80289920e9e55178bc81926ff3ff5ad31ec75dfc820e",
         "deps": [
             "@dev_dirs_directories",
             "@io_bazel_rules_scala_scala_library",
         ],
     },
     "scala_proto_rules_scalapb_protoc_gen": {
-        "artifact": "com.thesamet.scalapb:protoc-gen_2.13:0.9.9",
-        "sha256": "0adb3cedd175aa703d06aa58c914e3876a6e88613a63eb83d3e2a74592f1ba1b",
-        "srcjar_sha256": "6c4d621291ee88946049fc730c4ee8910d9ef6d7a1545297a50e8879c08b47b6",
+        "artifact": "com.thesamet.scalapb:protoc-gen_2.13:0.10.0",
+        "sha256": "9046a34872d755c5b9fadb11166dcc62f2b2e1032fdbcce0bfc679870aa4b9a3",
+        "srcjar_sha256": "10f810921e9736831cefff9c0c44651ff83691a94a1418076e633905d5057bb7",
         "deps": [
             "@io_bazel_rules_scala_scala_library",
             "@scala_proto_rules_scalapb_protoc_bridge",
         ],
     },
     "scala_proto_rules_scalapb_runtime": {
-        "artifact": "com.thesamet.scalapb:scalapb-runtime_2.13:1.0.0-alpha.3",
-        "sha256": "f01ecf90701dfb043b9770a66e88f533ca7994c054971eb28280120d77bb7046",
-        "srcjar_sha256": "f454368acd15e230fa66b39b453c62042c148100367673d54fd85ad1fe11f739",
+        "artifact": "com.thesamet.scalapb:scalapb-runtime_2.13:1.0.0",
+        "sha256": "fe6f3236b84461e3d9ea4b1f704fc9f75bd3ccc2a3267cc5b6693a0590551b8c",
+        "srcjar_sha256": "2dee053aae6c705e11bc605ce1cd2913cfdf2b11b825fdb8609d2e36003ea6ec",
         "deps": [
             "@com_google_protobuf_protobuf_java",
             "@io_bazel_rules_scala_scala_library",
@@ -916,9 +929,9 @@ artifacts = {
         ],
     },
     "scala_proto_rules_scalapb_runtime_grpc": {
-        "artifact": "com.thesamet.scalapb:scalapb-runtime-grpc_2.13:1.0.0-alpha.3",
-        "sha256": "5ccb18f96f0456f8b8bb1df0a1af7b5934bbeea24fbd8d2ab433510d0fcf5d46",
-        "srcjar_sha256": "9d4cca2fb1a3a3e623dacb87d8687b79120284507391081b4e157b5f151ad684",
+        "artifact": "com.thesamet.scalapb:scalapb-runtime-grpc_2.13:1.0.0",
+        "sha256": "9f1d283ae8f496db7aed5e2ca679b8fb64cdf26775c09f15364eb6d8fabf338a",
+        "srcjar_sha256": "21b52e712b14435829ef121c91eac7003a8e35a8c57037027b413566ac039a63",
         "deps": [
             "@io_bazel_rules_scala_scala_library",
             "@org_scala_lang_modules_scala_collection_compat",

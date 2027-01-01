@@ -408,7 +408,7 @@
     },
     "@@rules_scala+//scala/extensions:deps.bzl%scala_deps": {
       "general": {
-        "bzlTransitiveDigest": "/Qzwq1ykywvFFlL8n6A2bsz7cFzpAS7kEY2T6cAoAP8=",
+        "bzlTransitiveDigest": "jMYmzx0trAeFddpbQH/mUw/BDYC5d78eGGWumjsjHTQ=",
         "usagesDigest": "++Pdd9JmPaPmU/O7KE5Zg3O8ijhTJkbehSpxeui8g8o=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -443,6 +443,7 @@
               "specs2": false,
               "scalafmt": false,
               "scalafmt_default_config": "@@rules_scala+//:.scalafmt.conf",
+              "scaladoc": false,
               "scala_proto": false,
               "scala_proto_options": [
                 "grpc"
@@ -507,6 +508,11 @@
             "rules_scala+",
             "rules_scala_config",
             "rules_scala++scala_config+rules_scala_config"
+          ],
+          [
+            "rules_scala+",
+            "rules_scala_toolchains",
+            "rules_scala++scala_deps+rules_scala_toolchains"
           ]
         ]
       }
