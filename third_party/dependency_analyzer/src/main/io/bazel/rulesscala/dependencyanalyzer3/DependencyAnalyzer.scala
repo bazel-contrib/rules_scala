@@ -5,6 +5,7 @@ import dotty.tools.dotc.core.Contexts.{Context, ctx}
 import dotty.tools.dotc.util.{NoSourcePosition, SrcPos}
 import dotty.tools.dotc.plugins.{PluginPhase, StandardPlugin}
 import dotty.tools.dotc.report
+import dotty.tools.dotc.typer.TyperPhase
 import dotty.tools.backend.jvm
 import dotty.tools.dotc.transform
 
@@ -30,22 +31,45 @@ class DependencyAnalyzer extends StandardPlugin {
     // We want to perform analysis after inlining and splicing (macro interpretation) is finished
     // transform.Splicing does not exist in Scala 3.1.3, use PickleQuotes (next phase) instead
     val inliningPhases = Set(transform.Inlining.name, transform.PickleQuotes.name)
+    val namedJarsPhase = NamedJarsPhase()
     List(
+      namedJarsPhase,
       DependencyAnalyzerPhase(
+        namedJarsPhase,
         handles = DependencyTrackingMethod.Ast,
         runsAfter = inliningPhases, runsBefore = Set(transform.FirstTransform.name)),
       DependencyAnalyzerPhase(
+        namedJarsPhase,
         handles = DependencyTrackingMethod.AstPlus,
         runsAfter = inliningPhases, runsBefore = Set(transform.FirstTransform.name)),
       DependencyAnalyzerPhase(
+        namedJarsPhase,
         handles = DependencyTrackingMethod.HighLevel,
         runsAfter = Set(jvm.GenBCode.name), runsBefore = Set.empty)
     )
   }
 }
 
+/** Finds the names in the source before later phases replace the inlined calls. */
+class NamedJarsPhase(using settings: DependencyAnalyzerSettings) extends PluginPhase {
+  var namedJars: Map[AbstractFile, SrcPos] = Map.empty
+
+  val phaseName = "dependency-analyzer-named-jars"
+  override val runsAfter: Set[String] = Set(TyperPhase.name)
+  override val runsBefore: Set[String] = Set(transform.PostTyper.name)
+
+  override def isEnabled(using Context): Boolean =
+    settings.strictDepsMode != AnalyzerMode.Off && settings.strictDepsOnlyForNamedJars
+
+  override def runOn(units: List[CompilationUnit])(using Context): List[CompilationUnit] = {
+    namedJars = AstUsedJarFinder().findNamedJars(units)
+    units
+  }
+}
+
 class DependencyAnalyzerPhase(
- handles: DependencyTrackingMethod,
+  namedJarsPhase: NamedJarsPhase,
+  handles: DependencyTrackingMethod,
   override val runsAfter: Set[String],
   override val runsBefore: Set[String]
 )(using settings: DependencyAnalyzerSettings)
@@ -67,8 +91,30 @@ class DependencyAnalyzerPhase(
   }
 
   private def runAnalysis(using Context): Unit = {
-    val usedJarsToPositions = findUsedJarsAndPositions
-    val usedJarPathToPositions = usedJarsToPositions.flatMap { (file, pos) =>
+    val usedJarPathToPositions = jarPaths(findUsedJarsAndPositions)
+
+    ctx.reporter match {
+      case reporter: DepsTrackingReporter => reporter.registerAstUsedJars(usedJarPathToPositions.keys.toSet.asJava)
+      case _ => ()
+    }
+
+    if (settings.dependencyTrackingMethod != DependencyTrackingMethod.AstPlus) {
+      if (settings.unusedDepsMode != AnalyzerMode.Off) {
+        reportUnusedDepsFoundIn(usedJarPathToPositions)
+      }
+
+      if (settings.strictDepsMode != AnalyzerMode.Off) {
+        reportIndirectTargetsFoundIn(
+          if settings.strictDepsOnlyForNamedJars then
+            jarPaths(namedJarsPhase.namedJars).filter((path, _) => usedJarPathToPositions.contains(path))
+          else usedJarPathToPositions
+        )
+      }
+    }
+  }
+
+  private def jarPaths(jarsToPositions: Map[AbstractFile, SrcPos]): Map[String, SrcPos] =
+    jarsToPositions.flatMap { (file, pos) =>
       val path =
         if isWindows then file.path.replaceAll("\\\\", "/")
         else file.path
@@ -83,22 +129,6 @@ class DependencyAnalyzerPhase(
 
       alternativeFiles.map(_ -> pos)
     }
-
-    ctx.reporter match {
-      case reporter: DepsTrackingReporter => reporter.registerAstUsedJars(usedJarPathToPositions.keys.toSet.asJava)
-      case _ => ()
-    }
-
-    if (settings.dependencyTrackingMethod != DependencyTrackingMethod.AstPlus) {
-      if (settings.unusedDepsMode != AnalyzerMode.Off) {
-        reportUnusedDepsFoundIn(usedJarPathToPositions)
-      }
-
-      if (settings.strictDepsMode != AnalyzerMode.Off) {
-        reportIndirectTargetsFoundIn(usedJarPathToPositions)
-      }
-    }
-  }
 
   private def reportIndirectTargetsFoundIn(usedJarPathAndPositions: Map[String, SrcPos])(using Context): Unit = {
     val errors = for

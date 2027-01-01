@@ -117,4 +117,10 @@ case class DependencyAnalyzerSettings(
   unusedDepsMode: AnalyzerMode,
   strictDepsMode: AnalyzerMode,
   ignoredUnusedDependencyTargets: Set[String]
-)
+) {
+  // In the other modes, a dependency that isn't declared here can be missing on
+  // the classpath of the targets that depend on this one.
+  def strictDepsOnlyForNamedJars: Boolean =
+    dependencyMode == "transitive" &&
+      dependencyTrackingMethod == DependencyTrackingMethod.Ast
+}
