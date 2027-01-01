@@ -57,7 +57,7 @@ def collect_jars(
                 jars2labels,
                 dep_target,
                 all_jars,
-                java_provider.compile_jars.to_list(),
+                java_provider.compile_jars.to_list() + java_provider.full_compile_jars.to_list(),
             )
 
         # Macros are different from ordinary targets in that they’re used at compile time instead of at runtime. That
@@ -79,20 +79,45 @@ def collect_jars(
                 macro_runtime_jars = dep_target[UninstrumentedJarsInfo].macro_runtime_jars
             macro_classpath.append(macro_runtime_jars)
 
-            add_labels_of_jars_to(
-                jars2labels,
-                dep_target,
-                [],
-                macro_runtime_jars.to_list(),
-            )
+            if need_indirect_info:
+                add_labels_of_jars_to(jars2labels, dep_target, macro_runtime_jars.to_list(), [])
+
+    classpath = depset(order = "preorder", transitive = macro_classpath + compile_jars)
+    direct_jars = classpath
+    if macro_classpath and need_direct_info:
+        # scalac reads the classes of these jars from the macro classpath, before
+        # the compile jars. The other macro runtime jars are not declared deps.
+        direct_jars = depset(
+            order = "preorder",
+            transitive = compile_jars + [_full_jars_of_direct_deps(dep_targets, jars2labels)],
+        )
 
     return struct(
-        compile_jars = depset(order = "preorder", transitive = macro_classpath + compile_jars),
+        compile_jars = classpath,
+        direct_jars = direct_jars,
         transitive_runtime_jars = depset(transitive = runtime_jars),
         jars2labels = JarsToLabelsInfo(jars_to_labels = jars2labels),
         transitive_compile_jars = depset(order = "preorder", transitive = macro_classpath + compile_jars + transitive_compile_jars),
         deps_providers = deps_providers,
     )
+
+def _full_jars_of_direct_deps(dep_targets, jars2labels):
+    full_jars = depset(transitive = [dep[JavaInfo].full_compile_jars for dep in dep_targets])
+    uninstrumented_jars = dict(depset(transitive = [
+        dep[UninstrumentedJarsInfo].jars
+        for dep in dep_targets
+        if UninstrumentedJarsInfo in dep
+    ]).to_list())
+
+    # A coverage build has the uninstrumented jars on the macro classpath.
+    direct_uninstrumented_jars = []
+    for jar in full_jars.to_list():
+        uninstrumented_jar = uninstrumented_jars.get(jar)
+        if uninstrumented_jar:
+            direct_uninstrumented_jars.append(uninstrumented_jar)
+            jars2labels[uninstrumented_jar.path] = jars2labels[jar.path]
+
+    return depset(direct_uninstrumented_jars, transitive = [full_jars])
 
 def collect_plugin_paths(plugins):
     """Get the actual jar paths of plugins as a depset."""

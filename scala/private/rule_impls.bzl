@@ -58,7 +58,8 @@ def compile_scala(
         dependency_info,
         unused_dependency_checker_ignored_targets,
         additional_outputs,
-        stamp_target_label = None):
+        stamp_target_label = None,
+        direct_jars = None):
     # look for any plugins:
     input_plugins = plugins
     plugins = _collect_plugin_paths(plugins)
@@ -112,8 +113,10 @@ def compile_scala(
     args.add_all("--SourceJars", all_srcjars)
 
     if dependency_info.need_direct_info:
-        args.add_all("--DirectJars", cjars)
-        args.add_all("--DirectTargets", [labels[j.path] for j in cjars.to_list()])
+        if direct_jars == None:
+            direct_jars = cjars
+        args.add_all("--DirectJars", direct_jars)
+        args.add_all("--DirectTargets", [labels[j.path] for j in direct_jars.to_list()])
 
     if dependency_info.need_indirect_info:
         args.add_all("--IndirectJars", transitive_compile_jars)

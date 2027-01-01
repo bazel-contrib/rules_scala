@@ -123,7 +123,7 @@ public class DepsTrackingReporter extends ConsoleReporter {
   }
 
   public void prepareReport() throws IOException {
-    Set<String> usedTargets = new HashSet<>();
+    Set<String> seenTargets = new HashSet<>();
     Set<Dependency> usedDeps = new TreeSet<>(DEPENDENCY_ORDER);
 
     // Treat AST-discovered jars as used in addition to those reported
@@ -159,7 +159,7 @@ public class DepsTrackingReporter extends ConsoleReporter {
           ignoredTargets.contains(target)
       );
 
-      usedTargets.add(target);
+      seenTargets.add(target);
       usedDeps.add(dep);
     }
 
@@ -167,7 +167,7 @@ public class DepsTrackingReporter extends ConsoleReporter {
     if (!hasErrors()) {
       for (int i = 0; i < ops.directTargets.length; i++) {
         String directTarget = ops.directTargets[i];
-        if (usedTargets.contains(directTarget)) {
+        if (!seenTargets.add(directTarget)) {
           continue;
         }
 
