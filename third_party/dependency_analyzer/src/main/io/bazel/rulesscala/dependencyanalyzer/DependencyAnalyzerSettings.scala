@@ -85,6 +85,7 @@ object DependencyAnalyzerSettings {
     val settings =
       DependencyAnalyzerSettings(
         currentTarget = optionsParser.takeString("current-target"),
+        dependencyMode = optionsParser.takeString("dependency-mode"),
         dependencyTrackingMethod =
           DependencyTrackingMethod
             .parse(optionsParser.takeString("dependency-tracking-method"))
@@ -111,6 +112,7 @@ case class DependencyAnalyzerSettings(
   indirectTargetSet: TargetSet,
   directTargetSet: TargetSet,
   currentTarget: String,
+  dependencyMode: String,
   dependencyTrackingMethod: DependencyTrackingMethod,
   unusedDepsMode: AnalyzerMode,
   strictDepsMode: AnalyzerMode,

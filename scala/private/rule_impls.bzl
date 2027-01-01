@@ -86,6 +86,7 @@ def compile_scala(
     args.add("--StrictDepsMode", dependency_info.strict_deps_mode)
     args.add("--CompilerDepsMode", dependency_info.compiler_deps_mode)
     args.add("--UnusedDependencyCheckerMode", dependency_info.unused_deps_mode)
+    args.add("--DependencyMode", dependency_info.dependency_mode)
     args.add("--DependencyTrackingMethod", dependency_info.dependency_tracking_method)
     args.add("--StatsfileOutput", statsfile)
     args.add("--EnableDiagnosticsReport", enable_diagnostics_report)

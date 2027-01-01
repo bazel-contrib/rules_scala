@@ -242,6 +242,7 @@ class ScalacWorker implements Worker.Interface {
           "-P:dependency-analyzer:strict-deps-mode:" + ops.strictDepsMode,
           "-P:dependency-analyzer:unused-deps-mode:" + ops.unusedDependencyCheckerMode,
           "-P:dependency-analyzer:current-target:" + ops.currentTarget,
+          "-P:dependency-analyzer:dependency-mode:" + ops.dependencyMode,
           "-P:dependency-analyzer:dependency-tracking-method:" + ops.dependencyTrackingMethod,
       };
 

@@ -71,13 +71,15 @@ trait TestUtilCommon {
                                            directJars: List[String] = List.empty,
                                            directTargets: List[String] = List.empty,
                                            indirectJars: List[String] = List.empty,
-                                           indirectTargets: List[String] = List.empty
+                                           indirectTargets: List[String] = List.empty,
+                                           dependencyMode: String = "transitive"
                                          )
 
   protected def getDependencyAnalyzerOptions(params: DependencyAnalyzerTestParams): String = {
     val argsForAnalyzer =
       List(
         "dependency-tracking-method" -> Seq(params.dependencyTrackingMethod.name),
+        "dependency-mode" -> Seq(params.dependencyMode),
         "current-target" -> Seq(defaultTarget),
         "unused-deps-mode" -> (if (params.unusedDeps) {
           Seq("error")

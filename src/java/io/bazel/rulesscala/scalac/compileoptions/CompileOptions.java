@@ -33,6 +33,7 @@ public class CompileOptions {
   public final String stampLabel;
   public final String statsfile;
   public final boolean enableStatsFile;
+  public final String dependencyMode;
   public final String dependencyTrackingMethod;
   public final String diagnosticsFile;
   public final boolean enableDiagnosticsReport;
@@ -69,6 +70,7 @@ public class CompileOptions {
     currentTarget = args.getSingleOrError("CurrentTarget");
     scalaVersion = args.getSingleOrError("ScalaVersion");
     stampLabel = args.getSingleOrError("StampLabel");
+    dependencyMode = args.getSingleOrError("DependencyMode");
     dependencyTrackingMethod = args.getSingleOrError("DependencyTrackingMethod");
 
     statsfile = args.getSingleOrError("StatsfileOutput");

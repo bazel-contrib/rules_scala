@@ -70,16 +70,7 @@ class DependencyAnalyzer(val global: Global) extends Plugin {
 
   private def runAnalysis(): Unit = {
     val usedJarsToPositions = findUsedJarsAndPositions
-    val usedJarPathToPositions =
-      if (!isWindows) {
-        usedJarsToPositions.map { case (jar, pos) =>
-          jar.path -> pos
-        }
-      } else {
-        usedJarsToPositions.map { case (jar, pos) =>
-          jar.path.replaceAll("\\\\", "/") -> pos
-        }
-      }
+    val usedJarPathToPositions = jarPaths(usedJarsToPositions)
 
     reporter.registerAstJars(usedJarPathToPositions)
 
@@ -89,10 +80,32 @@ class DependencyAnalyzer(val global: Global) extends Plugin {
       }
 
       if (settings.strictDepsMode != AnalyzerMode.Off) {
-        reportIndirectTargetsFoundIn(usedJarPathToPositions)
+        reportIndirectTargetsFoundIn(namedIn(usedJarPathToPositions))
       }
     }
   }
+
+  private def jarPaths(
+    jarsToPositions: Map[AbstractFile, global.Position]
+  ): Map[String, global.Position] =
+    jarsToPositions.map { case (jar, pos) =>
+      (if (isWindows) jar.path.replaceAll("\\\\", "/") else jar.path) -> pos
+    }
+
+  private def namedIn(
+    usedJarPathToPositions: Map[String, global.Position]
+  ): Map[String, global.Position] =
+    // In the other modes, a dependency that isn't declared here can be missing on
+    // the classpath of the targets that depend on this one.
+    if (
+      settings.dependencyMode == "transitive" &&
+      settings.dependencyTrackingMethod == DependencyTrackingMethod.Ast
+    ) {
+      jarPaths(new AstUsedJarFinder(global).findNamedJars)
+        .filter { case (jarPath, _) => usedJarPathToPositions.contains(jarPath) }
+    } else {
+      usedJarPathToPositions
+    }
 
   private def reportIndirectTargetsFoundIn(
                                             usedJarPathAndPositions: Map[String, global.Position]
