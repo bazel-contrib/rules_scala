@@ -180,6 +180,7 @@ scala_proto_library(
 scala_test(
     name = "test_custom_option",
     srcs = ["CustomOptionTest.scala"],
+    visibility = ["//test/proto:__subpackages__"],
     deps = [":custom_option"],
 )
 

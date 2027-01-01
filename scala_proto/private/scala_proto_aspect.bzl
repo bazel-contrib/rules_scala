@@ -19,6 +19,7 @@ load(
 # The ScalaPB runtime contains the code for this file and needs its own version
 # of it.
 _DESCRIPTOR_PROTO = ["google/protobuf/descriptor.proto"]
+_SCALAPB_GENERATOR = "scalapb.ScalaPbCodeGenerator"
 
 def _import_paths(proto, ctx):
     # Under Bazel 7.x, direct_sources from generated protos may still contain
@@ -65,12 +66,12 @@ def _pack_sources(ctx, src_jars):
         java_toolchain = specified_java_compile_toolchain(ctx),
     )
 
-def _generate_sources(ctx, toolchain, proto):
+def _generate_sources(ctx, toolchain, proto, generators):
     sources = _import_paths(proto, ctx)
     descriptors = proto.transitive_descriptor_sets
     outputs = {
         k: ctx.actions.declare_file("%s_%s_scalapb.srcjar" % (ctx.label.name, k))
-        for k in toolchain.generators
+        for k in generators
     }
 
     args = ctx.actions.args()
@@ -95,7 +96,7 @@ def _generate_sources(ctx, toolchain, proto):
 
     return outputs.values()
 
-def _compile_sources(ctx, toolchain, proto, src_jars, deps, scalacopts, stamp_label):
+def _compile_sources(ctx, toolchain, proto, sources, src_jars, deps, scalacopts, stamp_label):
     output = ctx.actions.declare_file(ctx.label.name + "_scalapb.jar")
     manifest = ctx.actions.declare_file(ctx.label.name + "_MANIFEST.MF")
     write_manifest_file(ctx.actions, manifest, None)
@@ -117,7 +118,7 @@ def _compile_sources(ctx, toolchain, proto, src_jars, deps, scalacopts, stamp_la
         statsfile,
         diagnosticsfile,
         scaladepsfile,
-        sources = [],
+        sources = sources,
         cjars = merged_deps.compile_jars,
         all_srcjars = depset(src_jars),
         transitive_compile_jars = merged_deps.transitive_compile_time_jars,
@@ -162,11 +163,22 @@ def _phase_generate_and_compile(ctx, p):
     stamp_label = p.stamp_label
     toolchain = ctx.toolchains["//scala_proto:toolchain_type"]
 
+    generators = toolchain.generators
+    sources = []
+
     if _import_paths(proto, ctx) == _DESCRIPTOR_PROTO:
-        return java_common.merge(deps + _compile_deps(ctx, toolchain))
-    elif proto.direct_sources and _code_should_be_generated(ctx, toolchain):
-        src_jars = _generate_sources(ctx, toolchain, proto)
-        java_info = _compile_sources(ctx, toolchain, proto, src_jars, deps, scalacopts, stamp_label)
+        generators = {k: v for k, v in generators.items() if v != _SCALAPB_GENERATOR}
+        if not generators:
+            return java_common.merge(deps + _compile_deps(ctx, toolchain))
+
+        # The other generators may have no output, but scalac needs a source.
+        empty_source = ctx.actions.declare_file(ctx.label.name + "_scalapb_empty.scala")
+        ctx.actions.write(empty_source, "")
+        sources = [empty_source]
+
+    if proto.direct_sources and _code_should_be_generated(ctx, toolchain):
+        src_jars = _generate_sources(ctx, toolchain, proto, generators)
+        java_info = _compile_sources(ctx, toolchain, proto, sources, src_jars, deps, scalacopts, stamp_label)
         return java_info
     else:
         # this target is only an aggregation target

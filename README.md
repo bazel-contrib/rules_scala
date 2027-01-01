@@ -819,8 +819,17 @@ ScalaPB 1.0.0 works with `protobuf` v33.4 and later. However, the Java class
 with Bazel 7 or 8.0. This affects code that uses this class directly, and Java
 code generated from `.proto` files that import `scalapb/scalapb.proto`.
 
-`scala_proto` no longer generates code for `google/protobuf/descriptor.proto`. It
-uses the classes from the ScalaPB runtime instead.
+`scala_proto` no longer generates ScalaPB code for
+`google/protobuf/descriptor.proto`. It uses the classes from the ScalaPB runtime
+instead. Other generators in `scala_proto_toolchain` still run for this file.
+
+If a custom generator runs together with ScalaPB and uses `protobuf-java`, replace
+`@com_google_protobuf//:protobuf_java` in its dependencies with
+`@rules_scala_toolchains//scala_proto:protobuf_java`.
+
+If a `WORKSPACE` build sets a custom `name` in `scala_toolchains` and uses
+`DEFAULT_SCALAPB_WORKER_DEPS`, replace it with
+`scalapb_worker_deps(protobuf_java = "@<name>//scala_proto:protobuf_java")`.
 
 ## Breaking changes in `rules_scala` 7.x
 

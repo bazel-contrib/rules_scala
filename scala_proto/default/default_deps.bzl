@@ -57,14 +57,20 @@ DEFAULT_SCALAPB_GRPC_DEPS = [
     "@scala_proto_rules_scalapb_runtime_grpc",
 ]
 
-# The worker dependencies without `protobuf-java`.
-SCALAPB_WORKER_ARTIFACTS = [
-    "@scala_proto_rules_scalapb_compilerplugin",
-    "@scala_proto_rules_scalapb_protoc_bridge",
-] + repositories(SCALA_VERSION, [
-    "@scala_proto_rules_scalapb_protoc_gen",
-])
+def scalapb_worker_deps(
+        protobuf_java = Label("@rules_scala_toolchains//scala_proto:protobuf_java")):
+    """Returns the dependencies of the ScalaPB worker.
 
-DEFAULT_SCALAPB_WORKER_DEPS = [
-    Label("@rules_scala_toolchains//scala_proto:protobuf_java"),
-] + SCALAPB_WORKER_ARTIFACTS
+    Args:
+        protobuf_java: the `protobuf_java` target from the toolchains
+            repository. Set it if `scala_toolchains` has a custom `name`.
+    """
+    return [
+        protobuf_java,
+        "@scala_proto_rules_scalapb_compilerplugin",
+        "@scala_proto_rules_scalapb_protoc_bridge",
+    ] + repositories(SCALA_VERSION, [
+        "@scala_proto_rules_scalapb_protoc_gen",
+    ])
+
+DEFAULT_SCALAPB_WORKER_DEPS = scalapb_worker_deps()
