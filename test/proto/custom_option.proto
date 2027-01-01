@@ -1,0 +1,16 @@
+syntax = "proto2";
+
+package test.proto;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.MessageOptions {
+  optional string owner = 50000;
+}
+
+message MessageWithCustomOption {
+  option (owner) = "team";
+
+  optional string name = 1;
+  optional google.protobuf.FieldOptions field_options = 2;
+}

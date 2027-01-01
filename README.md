@@ -819,6 +819,9 @@ ScalaPB 1.0.0 works with `protobuf` v33.4 and later. However, the Java class
 with Bazel 7 or 8.0. This affects code that uses this class directly, and Java
 code generated from `.proto` files that import `scalapb/scalapb.proto`.
 
+`scala_proto` no longer generates code for `google/protobuf/descriptor.proto`. It
+uses the classes from the ScalaPB runtime instead.
+
 ## Breaking changes in `rules_scala` 7.x
 
 __The main objective of `rules_scala` 7.x is to enable existing users to migrate

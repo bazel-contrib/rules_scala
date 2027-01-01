@@ -167,6 +167,23 @@ scala_test(
 )
 
 proto_library(
+    name = "custom_option_proto",
+    srcs = ["custom_option.proto"],
+    deps = ["@com_google_protobuf//:descriptor_proto"],
+)
+
+scala_proto_library(
+    name = "custom_option",
+    deps = [":custom_option_proto"],
+)
+
+scala_test(
+    name = "test_custom_option",
+    srcs = ["CustomOptionTest.scala"],
+    deps = [":custom_option"],
+)
+
+proto_library(
     name = "standalone_proto",
     srcs = ["standalone.proto"],
 )

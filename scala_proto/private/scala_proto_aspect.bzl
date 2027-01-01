@@ -16,6 +16,10 @@ load(
     "ScalaProtoAspectInfo",
 )
 
+# The ScalaPB runtime contains the code for this file and needs its own version
+# of it.
+_DESCRIPTOR_PROTO = ["google/protobuf/descriptor.proto"]
+
 def _import_paths(proto, ctx):
     # Under Bazel 7.x, direct_sources from generated protos may still contain
     # ctx.bin_dir.path, even when proto_source_root does not. proto_source_root
@@ -158,7 +162,9 @@ def _phase_generate_and_compile(ctx, p):
     stamp_label = p.stamp_label
     toolchain = ctx.toolchains["//scala_proto:toolchain_type"]
 
-    if proto.direct_sources and _code_should_be_generated(ctx, toolchain):
+    if _import_paths(proto, ctx) == _DESCRIPTOR_PROTO:
+        return java_common.merge(deps + _compile_deps(ctx, toolchain))
+    elif proto.direct_sources and _code_should_be_generated(ctx, toolchain):
         src_jars = _generate_sources(ctx, toolchain, proto)
         java_info = _compile_sources(ctx, toolchain, proto, src_jars, deps, scalacopts, stamp_label)
         return java_info
