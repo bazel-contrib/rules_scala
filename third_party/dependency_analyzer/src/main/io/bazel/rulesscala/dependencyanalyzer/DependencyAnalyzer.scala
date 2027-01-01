@@ -95,12 +95,7 @@ class DependencyAnalyzer(val global: Global) extends Plugin {
   private def namedIn(
     usedJarPathToPositions: Map[String, global.Position]
   ): Map[String, global.Position] =
-    // In the other modes, a dependency that isn't declared here can be missing on
-    // the classpath of the targets that depend on this one.
-    if (
-      settings.dependencyMode == "transitive" &&
-      settings.dependencyTrackingMethod == DependencyTrackingMethod.Ast
-    ) {
+    if (settings.strictDepsOnlyForNamedJars) {
       jarPaths(new AstUsedJarFinder(global).findNamedJars)
         .filter { case (jarPath, _) => usedJarPathToPositions.contains(jarPath) }
     } else {

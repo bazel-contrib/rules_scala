@@ -78,7 +78,7 @@ class AstUsedJarFinderTest extends AnyFunSuite {
             )
         )
 
-      assert(errors.size == expectedStrictDeps.size)
+      assert(errors.size == expectedStrictDeps.size, errors.map(_.msg).mkString("\n", "\n", ""))
       errors.foreach { err =>
         // We should be emitting errors with positions
         assert(err.pos.isDefined)
@@ -90,6 +90,23 @@ class AstUsedJarFinderTest extends AnyFunSuite {
       }
 
       errors
+    }
+
+    def checkOnlyNamedReportedInTransitiveMode(
+      code: String,
+      named: List[String],
+      notNamed: List[String]
+    ): Unit = {
+      checkStrictDepsErrorsReported(
+        code = code,
+        expectedStrictDeps = named,
+        unreportedDeps = notNamed
+      )
+      checkStrictDepsErrorsReported(
+        code = code,
+        expectedStrictDeps = named ++ notNamed,
+        dependencyMode = "plus-one"
+      )
     }
 
     def checkUnusedDepsErrorReported(
@@ -814,7 +831,6 @@ class AstUsedJarFinderTest extends AnyFunSuite {
     }
   }
 
-  // The Scala 3 analyzer has no separate search for the named types.
   if (!isScala3) {
     test("strict deps ignore what the source does not name in transitive mode only") {
       withSandbox { sandbox =>
@@ -871,16 +887,7 @@ class AstUsedJarFinderTest extends AnyFunSuite {
           "SuperclassOfTrait"
         )
 
-        sandbox.checkStrictDepsErrorsReported(
-          code = code,
-          expectedStrictDeps = named,
-          unreportedDeps = notNamed
-        )
-        sandbox.checkStrictDepsErrorsReported(
-          code = code,
-          expectedStrictDeps = named ++ notNamed,
-          dependencyMode = "plus-one"
-        )
+        sandbox.checkOnlyNamedReportedInTransitiveMode(code, named, notNamed)
       }
     }
 
@@ -995,6 +1002,205 @@ class AstUsedJarFinderTest extends AnyFunSuite {
     }
   }
 
+  if (isScala3) {
+    test("strict deps ignore what the source does not name in transitive mode only (Scala 3)") {
+      withSandbox { sandbox =>
+        sandbox.compileWithoutAnalyzer(
+          """
+            |import scala.language.implicitConversions
+            |import scala.quoted.*
+            |
+            |class InferredType
+            |class InferredArgument
+            |class CalledType { def one: Int = 1 }
+            |class ImplicitArgument
+            |object ImplicitArgument { given ImplicitArgument = new ImplicitArgument }
+            |class DerivedArgument
+            |object DerivedArgument { given derived: DerivedArgument = new DerivedArgument }
+            |class ImplicitView { def viewed: Int = 1 }
+            |class ExtendedType
+            |object ExtendedType { extension (value: ExtendedType) def extended: Int = 1 }
+            |object InlineExpansion { def one: Int = 1 }
+            |object TransparentExpansion { def one: Int = 1 }
+            |object MacroExpansion { def one: Int = 1 }
+            |class SuperclassOfTrait(i: Int = 1)
+            |
+            |trait Trait extends SuperclassOfTrait
+            |class Library
+            |object Library {
+            |  given Conversion[Library, ImplicitView] = _ => new ImplicitView
+            |  def inferred: InferredType = new InferredType
+            |  def list: List[InferredArgument] = Nil
+            |  def called: CalledType = new CalledType
+            |  def extendedValue: ExtendedType = new ExtendedType
+            |  def needsArgument(using ImplicitArgument, DerivedArgument): Int = 1
+            |  inline def inlined(): Int = InlineExpansion.one
+            |  transparent inline def transparentInlined(): Int = TransparentExpansion.one
+            |  inline def expand(): Int = ${ expandImpl }
+            |  def expandImpl(using Quotes): Expr[Int] = '{ MacroExpansion.one }
+            |}
+            |""".stripMargin
+        )
+        val code =
+          """
+            |class User {
+            |  val inferred = Library.inferred
+            |  val list = Library.list.map(identity)
+            |  val called: Int = Library.called.one
+            |  val extended: Int = Library.extendedValue.extended
+            |  val argument: Int = Library.needsArgument
+            |  val viewed: Int = (new Library).viewed
+            |  val inlined: Int = Library.inlined()
+            |  val transparentInlined: Int = Library.transparentInlined()
+            |  val expanded: Int = Library.expand()
+            |  val anonymous = new Trait {}
+            |}
+            |class ClassUser extends Trait
+            |object ObjectUser extends Trait
+            |case class CaseClassUser(i: Int) extends Trait
+            |""".stripMargin
+        val named = List("Library", "Trait")
+        val notNamed = List(
+          "InferredType",
+          "InferredArgument",
+          "CalledType",
+          "ExtendedType",
+          "ImplicitArgument",
+          "DerivedArgument",
+          "ImplicitView",
+          "InlineExpansion",
+          "TransparentExpansion",
+          "MacroExpansion",
+          "SuperclassOfTrait"
+        )
+
+        sandbox.checkOnlyNamedReportedInTransitiveMode(code, named, notNamed)
+      }
+    }
+
+    test("strict deps include what the source names (Scala 3)") {
+      withSandbox { sandbox =>
+        sandbox.compileWithoutAnalyzer(
+          """
+            |package library
+            |
+            |import scala.quoted.*
+            |
+            |class DeclaredType
+            |class ExplicitArgument
+            |object ExplicitArgument { given argument: ExplicitArgument = new ExplicitArgument }
+            |object InlineArgument { def one: Int = 1 }
+            |object TransparentArgument { def one: Int = 1 }
+            |object MacroArgument { def one: Int = 1 }
+            |class Created(i: Int)
+            |class ClassParent[T](t: T)
+            |class AnonymousParent[T](t: T)
+            |class EnumParent
+            |trait EnumTrait
+            |trait TraitParent[T](t: T)
+            |class Bound
+            |class MethodResult
+            |class LambdaResult[A, B]
+            |class UnionMember
+            |class ContextBound[T]
+            |class Derived[T]
+            |object Derived { def derived[T]: Derived[T] = new Derived[T] }
+            |object Singleton
+            |class Pattern
+            |object Extractor { def unapply(i: Int): Option[Int] = Some(i) }
+            |object Exported { def exported: Int = 1 }
+            |class Annotation(value: Class[?]) extends scala.annotation.StaticAnnotation
+            |class AnnotationArgument
+            |class GivenType
+            |class ImportedClass
+            |class ValueType
+            |object Values {
+            |  val value: ValueType = new ValueType
+            |  given GivenType = new GivenType
+            |}
+            |
+            |object Library {
+            |  def needsGiven(using GivenType): Int = 1
+            |  def declared: DeclaredType = new DeclaredType
+            |  def needsArgument(using ExplicitArgument): Int = 1
+            |  inline def inlined(inline i: Int): Int = 1
+            |  transparent inline def transparentInlined(i: Int): Int = i
+            |  inline def expand(inline i: Int): Int = ${ expandImpl('i) }
+            |  def expandImpl(i: Expr[Int])(using Quotes): Expr[Int] = '{ 1 }
+            |}
+            |""".stripMargin
+        )
+        sandbox.checkStrictDepsErrorsReported(
+          code =
+            """
+              |import library.*
+              |import library.ImportedClass
+              |import library.Values.{given GivenType}
+              |
+              |@Annotation(classOf[AnnotationArgument])
+              |class User {
+              |  val declared: DeclaredType = Library.declared
+              |  val argument: Int = Library.needsArgument(using ExplicitArgument.argument)
+              |  val importedGiven: Int = Library.needsGiven
+              |  val inlined: Int = Library.inlined(InlineArgument.one)
+              |  val transparentInlined: Int = Library.transparentInlined(TransparentArgument.one)
+              |  val expanded: Int = Library.expand(MacroArgument.one)
+              |  val created = Created(1)
+              |  val anonymous = new AnonymousParent(1) with TraitParent(1) {}
+              |  def bound(value: Class[? <: Bound]): Int = 1
+              |  def refinement(value: { def method(i: Int): MethodResult }): Int = 1
+              |  type Lambda = [X] =>> LambdaResult[Int, X]
+              |  def union(value: Int | UnionMember): Int = 1
+              |  def contextBound[T: ContextBound]: Int = 1
+              |  def singleton(value: Singleton.type): Int = 1
+              |  def value(value: { def method: Values.value.type }): Int = 1
+              |  def pattern(value: Any): Int = value match {
+              |    case _: Pattern   => 1
+              |    case Extractor(i) => i
+              |  }
+              |  export Exported.exported
+              |}
+              |class ClassUser extends ClassParent(1)
+              |case class DerivedUser(i: Int) derives Derived
+              |enum EnumUser extends EnumParent {
+              |  case One extends EnumUser with EnumTrait
+              |}
+              |""".stripMargin,
+          expectedStrictDeps = List(
+            "Library",
+            "DeclaredType",
+            "ExplicitArgument",
+            "InlineArgument",
+            "TransparentArgument",
+            "MacroArgument",
+            "Created",
+            "ClassParent",
+            "AnonymousParent",
+            "TraitParent",
+            "EnumParent",
+            "EnumTrait",
+            "Bound",
+            "MethodResult",
+            "LambdaResult",
+            "UnionMember",
+            "ContextBound",
+            "Derived",
+            "Singleton",
+            "Pattern",
+            "Extractor",
+            "Exported",
+            "Annotation",
+            "AnnotationArgument",
+            "GivenType",
+            "ImportedClass",
+            "Values"
+          ).map("library/" + _),
+          unreportedDeps = List("library/ValueType")
+        )
+      }
+    }
+  }
+
   test("position of strict deps error is correct") {
     // While we do ensure that generally strict deps errors have
     // a position in the other tests, here we make sure that that
@@ -1011,7 +1217,7 @@ class AstUsedJarFinderTest extends AnyFunSuite {
       if (isScala3) {
         // Positions are 0-indexed and better computed
         assert(pos.line == 0)
-        assert(pos.column == 8)
+        assert(pos.column == 11)
       } else {
         assert(pos.line == 1)
         assert(pos.column == 12)
