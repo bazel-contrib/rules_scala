@@ -151,7 +151,7 @@ def add_labels_of_jars_to(jars2labels, dependency, all_jars, direct_jars):
             label = _provider_of_dependency_label_of(dependency, path)
             if label == None:
                 label = "Unknown label of file {jar_path} which came from {dependency_label}".format(
-                    jar_path = path,
+                    jar_path = jar.short_path,
                     dependency_label = dependency.label,
                 )
             jars2labels[path] = label

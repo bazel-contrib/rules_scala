@@ -99,7 +99,15 @@ def compile_scala(
     args.add_all("--ResourceTargets", [p[0] for p in resource_paths])
     args.add_all("--ResourceSources", [p[1] for p in resource_paths])
     args.add_all("--ResourceJars", resource_jars)
-    args.add_all("--ScalacOpts", scalacopts_expanded)
+
+    output_root = output.root.path
+    if scalacopts_expanded:
+        args.add_all(
+            "--ScalacOpts",
+            [output],
+            map_each = lambda jar: [opt.replace(output_root, jar.root.path) for opt in scalacopts_expanded],
+            allow_closure = True,
+        )
     args.add_all("--SourceJars", all_srcjars)
 
     if dependency_info.need_direct_info:
@@ -126,7 +134,14 @@ def compile_scala(
     # TODO: scalac worker is run with @bazel_tools//tools/jdk:runtime_toolchain_type
     # which is different from rules_java where compilation runtime is used from
     # @bazel_tools//tools/jdk:toolchain_type
-    final_scalac_jvm_flags = first_non_empty(scalac_jvm_flags, toolchain.scalac_jvm_flags)
+    final_scalac_jvm_flags = expand_location(ctx, first_non_empty(scalac_jvm_flags, toolchain.scalac_jvm_flags))
+
+    unmappable = [opt.replace(output_root, "") for opt in scalacopts_expanded] + final_scalac_jvm_flags
+    execution_requirements = {"supports-workers": "1"}
+
+    # Outputs such as SemanticDB files contain the paths of the sources.
+    if all([source.is_source for source in sources]) and not any(["bazel-out/" in value for value in unmappable]):
+        execution_requirements["supports-path-mapping"] = "1"
 
     ctx.actions.run(
         inputs = ins,
@@ -135,7 +150,7 @@ def compile_scala(
         exec_group = "scalac",
         mnemonic = "Scalac",
         progress_message = "scala %s" % target_label,
-        execution_requirements = {"supports-workers": "1"},
+        execution_requirements = execution_requirements,
         #  when we run with a worker, the `@argfile.path` is removed and passed
         #  line by line as arguments in the protobuf. In that case,
         #  the rest of the arguments are passed to the process that
@@ -146,8 +161,11 @@ def compile_scala(
         # consume the flags on startup.
         arguments = [
             "--jvm_flag=%s" % f
-            for f in expand_location(ctx, final_scalac_jvm_flags)
+            for f in final_scalac_jvm_flags
         ] + [args],
+
+        # Path mapping gives every Scala version the same scalac path; this keeps their workers apart.
+        env = {"RULES_SCALA_SCALA_VERSION": toolchain.scala_version},
     )
 
 def compile_java(ctx, source_jars, source_files, output, extra_javac_opts, providers_of_dependencies):
