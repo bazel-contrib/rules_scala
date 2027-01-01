@@ -76,7 +76,10 @@ def scala_export(
       * `name-scaladocs-html`: The Scaladoc HTML.
       * `name-javadoc`: The Scaladoc jar, which is published as the javadoc jar.
       * `name-pom`: The `pom.xml` file.
-      * `name.publish`: Publishes the files with `bazel run`.
+      * `name.publish`: Publishes the files with `bazel run`. With
+        `rules_jvm_external` 7.3, a target whose `maven_coordinates` have a
+        classifier does not have it. The export that lists the target in
+        `classifier_artifacts` publishes it.
 
     Args:
       name: The name of the target.

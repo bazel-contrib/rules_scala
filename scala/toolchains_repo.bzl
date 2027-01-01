@@ -251,7 +251,7 @@ load(
     "@rules_scala//scala_proto/default:default_deps.bzl",
     "DEFAULT_SCALAPB_COMPILE_DEPS",
     "DEFAULT_SCALAPB_GRPC_DEPS",
-    "DEFAULT_SCALAPB_WORKER_DEPS",
+    "SCALAPB_WORKER_ARTIFACTS",
 )
 load(
     "@rules_scala//scala_proto:toolchains.bzl",
@@ -286,7 +286,7 @@ declare_deps_provider(
     name = "scalapb_worker_deps_provider",
     deps_id = "scalapb_worker_deps",
     visibility = ["//visibility:public"],
-    deps = DEFAULT_SCALAPB_WORKER_DEPS,
+    deps = [":protobuf_java"] + SCALAPB_WORKER_ARTIFACTS,
 )
 """
 
